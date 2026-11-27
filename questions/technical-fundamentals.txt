@@ -1,0 +1,22 @@
+Section: Technical fundamentals
+
+---
+ID: data-structures
+Question: When would you use a hash map instead of an array?
+Tags: data structures, fundamentals
+Answer:
+  Use a hash map when you need to look up values by a key that doesn't naturally map to a positional index. A hash map usually offers average constant-time lookup by key. An array is a natural choice when you know the position or need to walk items in order.
+
+---
+ID: testing
+Question: How would you test a function that validates an email address?
+Tags: testing, fundamentals
+Answer:
+  Clarify the validation rules first. Test a few representative valid addresses, missing or malformed parts, and empty input. Include boundary cases tied to the agreed rules and describe how you would test the behavior that uses the validator.
+
+---
+ID: debugging
+Question: How would you investigate a slow API endpoint?
+Tags: debugging, performance
+Answer:
+  Pin down which requests are slow and when. Use timing data to divide the request into application, database, and external-service work. Investigate the largest contributor, then compare before-and-after latency under similar conditions.

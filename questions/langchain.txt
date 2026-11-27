@@ -1,0 +1,29 @@
+Section: LangChain
+
+---
+ID: langchain-create-agent
+Question: What does create_agent handle in LangChain?
+Tags: fundamentals, tool calling
+Answer:
+  It builds a runnable agent from a chat model, tools, and optional settings such as a system prompt or middleware. The runtime calls the model, executes any requested tools, and passes their results back into the loop until the model returns a final response or the run hits a limit.
+
+---
+ID: langchain-structured-output
+Question: How would you return validated structured output from a LangChain agent?
+Tags: structured output, schemas
+Answer:
+  Pass a schema, such as a Pydantic model, as the agent's response_format. LangChain can use the provider's native structured output or a tool-based strategy depending on the model and configuration. Read the validated result from structured_response in the final agent state.
+
+---
+ID: langchain-tool-definition
+Question: What makes a LangChain tool easy for a model to use correctly?
+Tags: tool calling, schemas
+Answer:
+  Give the tool a specific name, a clear description of when to use it, and typed parameters with meaningful names. Keep the tool focused on one operation and return concise results the model can interpret. Validate inputs in the tool, even when they match the schema.
+
+---
+ID: langchain-middleware
+Question: When would you use LangChain agent middleware?
+Tags: middleware, observability
+Answer:
+  Use middleware when behavior needs to wrap or intercept parts of the agent loop. Examples include logging model and tool calls, selecting a model based on context, or summarizing a long conversation before the next model call. Middleware keeps that behavior close to the part of the run it affects.
