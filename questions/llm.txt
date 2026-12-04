@@ -1,0 +1,28 @@
+Section: LLM
+
+---
+ID: a37a55ee-6223-4556-8e55-6d7717b0ea7a
+Question: Your LLM application’s latency doubled after increasing the maximum context window. How would you diagnose and fix it?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would first determine whether latency increased because users are actually sending larger prompts or simply because the configured maximum context window changed.
+
+  The key metrics I would inspect are:
+
+  -   Input tokens per request
+  -   Time to first token
+  -   Tokens generated per second
+  -   KV-cache utilization
+  -   GPU memory utilization
+  -   Queueing time
+  -   Batch efficiency
+  -   Output-token count
+
+  Longer context increases attention computation and memory usage. It can also reduce batching efficiency because requests with very different sequence lengths are grouped together.
+
+  I would then optimize using prompt trimming, retrieval instead of passing entire documents, summarization, paged attention, continuous batching, KV caching, and model routing.
+
+  The important principle is:
+
+  **A larger context window should be treated as a capacity, not something every request should consume.**

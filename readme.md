@@ -1,16 +1,38 @@
 # PrepShelf
 
-Start the local question library from this folder with Node.js.
+A personal interview prep book for definitions, questions, scenarios, and reading notes.
+
+## Run locally
+
+PrepShelf uses Node.js (tested with Node 26). Its browser libraries are included in the repo, so there is no dependency installation step.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Fill in `P_Username` and `P_Password` in `.env`, then start the server.
 
 ```powershell
 node server.js
 ```
 
-Open [PrepShelf](http://127.0.0.1:8787) and keep the terminal running while you study. PrepShelf starts in dark mode and remembers your theme and review stars in your browser. Select a question to reveal or hide its answer.
+Open [PrepShelf](http://127.0.0.1:8787) and sign in with the username and password from `.env`. Keep the terminal running while you study. Restart PrepShelf after changing credentials. Git ignores `.env`.
 
-## Question files
+## Use the library
 
-Every UTF-8 `.txt` file in `questions/` represents one section. The `Section` line names the section in the app. Use this template.
+Use **Add topic** in the Library sidebar to create an empty topic. Each topic has **Definitions**, **Interview Questions**, **Scenario-Based Questions**, and **Topic Blogs**. Use **Add entry** to choose a topic and category. Select an entry to reveal its content. **Random question** draws from interview and scenario questions that match your filters.
+
+Paste into the entry's main text field to keep Markdown or convert formatted text from a webpage into editable Markdown. Headings, lists, links, code blocks, and simple tables carry over when the clipboard includes their formatting. Use **Show preview** to check the result before saving. The conversion runs locally. [Turndown](https://github.com/mixmark-io/turndown) · [Table conversion plugin](https://github.com/mixmark-io/turndown-plugin-gfm)
+
+Use `\[ ... \]` or `$$ ... $$` for a displayed formula and `\( ... \)` for inline math. PrepShelf renders the LaTeX locally in previews and saved entries. [KaTeX](https://katex.org/docs/api.html)
+
+Paste a screenshot directly into the editor or select **Attach image** to choose a PNG, JPEG, GIF, or WebP file up to 10 MB.
+
+## Topic files
+
+PrepShelf stores each topic in a UTF-8 `.txt` file under `questions/`. The app reads the files when you open the library and writes them when you add or edit entries. You can edit the files by hand, then refresh, using the format below. If a file is malformed, PrepShelf reports the filename so you can correct it.
+
+Back up `questions/` with `images/` if you use attachments. Review stars are stored in the browser. The `Section` line names the topic and is enough to create an empty topic.
 
 ```text
 Section: Behavioral
@@ -18,6 +40,7 @@ Section: Behavioral
 ---
 ID: teamwork-example
 Question: Tell me about a time you helped a teammate.
+Category: Scenario-Based Questions
 Tags: teamwork, star
 Answer:
   Describe the situation and what the teammate needed.
@@ -25,10 +48,12 @@ Answer:
   Explain what you did and what changed as a result.
 ```
 
-- Start every question with `---` on its own line. Give each question an ID unique across all section files. Keep the ID when you edit or move a question so its review star still matches.
-- Keep the question and comma-separated tags on one line each. Use `Tags:` with nothing after it for an untagged question.
-- Put the answer below `Answer:` and indent each nonblank answer line by two spaces. Leave a blank line between paragraphs.
+- Start every entry with `---` on its own line. Use an ID unique across all topic files. Keep the ID when you edit or move an entry so its review star still matches.
+- Set `Category:` to `Definitions`, `Interview Questions`, `Scenario-Based Questions`, or `Topic Blogs`.
+- Use `Question:` for the entry's single-line title, including terms and blog titles. Put comma-separated tags on the `Tags:` line, or leave it blank after the colon.
+- For a blog link, add `URL: https://example.com/article` between `Tags:` and `Answer:`. A link-only blog still needs the `Answer:` line.
+- Put Markdown below `Answer:` and add two spaces before each nonblank line, in addition to any indentation used by lists or code. Leave a blank line between paragraphs.
 
-PrepShelf reads the section files through its local server when you load the page. **Add question** creates or updates the appropriate file. **Edit question** also updates the files, including when you move a question to another section. You can edit the files in a text editor and refresh the browser to see your changes.
+### Older browser-only library
 
-If you added questions in the previous file-based version, open the same `index.html` directly in the same browser to download its previous sections as text files. If a downloaded section already exists, use the downloaded version to replace that section file, or merge its question blocks with unique IDs before refreshing PrepShelf. Review stars from the earlier file address stay in that browser's storage for that address.
+If you used the original browser-only version, open the same `index.html` directly in the same browser to export its sections as text files. To merge those entries into a topic file, keep every entry ID unique across the library.

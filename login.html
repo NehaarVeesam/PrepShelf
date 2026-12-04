@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | PrepShelf</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="login-shell">
+    <div class="login-layout">
+      <section class="login-welcome" aria-labelledby="welcome-title">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>PrepShelf</span>
+        </div>
+        <div class="login-intro">
+          <h1 id="welcome-title">Your personal<br>prep book<span>.</span></h1>
+          <p>Keep your definitions, interview questions, and notes together.</p>
+        </div>
+        <div class="illustration login-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="paper paper-back"></div>
+          <div class="paper paper-front"><i></i><b></b><b></b><b></b></div>
+          <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
+          <span class="dot"></span>
+        </div>
+      </section>
+      <section class="login-card" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in</h2>
+        <p class="login-description">Open your study library.</p>
+        <!-- login-message -->
+        <form id="login-form" action="/login" method="post">
+          <label>Username
+            <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </label>
+          <label>Password
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="primary" type="submit">Sign in</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

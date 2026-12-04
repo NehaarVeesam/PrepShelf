@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A personal question bank for interview preparation.">
+  <meta name="description" content="A personal library for interview preparation.">
   <title>PrepShelf | Interview Prep</title>
-  <script>
-    try {
-      if (localStorage.getItem("i-hub-theme") === "light") document.documentElement.dataset.theme = "light";
-    } catch {}
-  </script>
   <link rel="stylesheet" href="styles.css">
   <script src="question-format.js" defer></script>
+  <script src="vendor/markdown-it.min.js" defer></script>
+  <script src="vendor/katex.min.js" defer></script>
+  <script src="vendor/turndown.js" defer></script>
+  <script src="vendor/turndown-plugin-gfm.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -22,10 +21,9 @@
         <span>PrepShelf</span>
       </a>
       <span class="header-note">Personal interview prep</span>
-      <div class="toolbar">
-        <button class="secondary" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"></button>
-        <button class="primary" id="add-question" type="button" disabled><span aria-hidden="true">+</span> Add question</button>
-      </div>
+      <form class="logout-form" action="/logout" method="post">
+        <button class="secondary" type="submit">Sign out</button>
+      </form>
     </div>
   </header>
 
@@ -33,7 +31,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
         <h1 id="page-title">Interview<br>preparation<span>.</span></h1>
-        <p>Pick a topic, try answering out loud, then compare with your notes.</p>
+        <p>Study a topic, practice your answers, and keep useful reading close by.</p>
       </div>
       <div class="illustration" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -45,45 +43,85 @@
     </section>
 
     <div class="workspace">
-      <aside aria-label="Question sections">
-        <h2 class="sidebar-heading">Library</h2>
-        <nav id="sections" aria-label="Sections"></nav>
+      <aside aria-label="Study library">
+        <div class="sidebar-header">
+          <h2 class="sidebar-heading">Library</h2>
+          <button class="secondary" id="add-topic" type="button" disabled>Add topic</button>
+        </div>
+        <nav id="sections" aria-label="Topics"></nav>
       </aside>
       <section class="question-bank" aria-labelledby="section-title">
         <div class="section-heading">
-          <h2 id="section-title">All questions</h2>
-          <div class="question-tools">
+          <div class="section-label">
+            <h2 id="section-title">All entries</h2>
             <span id="result-count" role="status"></span>
+          </div>
+          <button class="primary" id="add-question" type="button" disabled><span aria-hidden="true">+</span> Add entry</button>
+        </div>
+        <div class="category-filters" id="category-filters" aria-label="Entry category" role="group" hidden></div>
+        <div class="library-controls">
+          <label class="search">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="Search entries or tags" aria-label="Search entries or tags">
+          </label>
+          <div class="question-tools">
             <button class="secondary" id="show-all" type="button" hidden>Show all</button>
             <button class="secondary" id="random-question" type="button" disabled>Random question</button>
           </div>
         </div>
-        <label class="search">
-          <span class="search-icon" aria-hidden="true"></span>
-          <input id="search" type="search" placeholder="Search questions, answers, or tags" aria-label="Search questions, answers, or tags">
-        </label>
         <div class="tag-filters" id="tag-filters" aria-label="Filter by tag" role="group"></div>
-        <div id="questions" class="questions"><p class="empty">Loading questions…</p></div>
+        <div id="questions" class="questions"><p class="empty">Loading library…</p></div>
       </section>
     </div>
   </main>
 
+  <dialog id="topic-editor" aria-labelledby="topic-editor-title">
+    <form id="topic-form">
+      <div class="dialog-heading">
+        <h2 id="topic-editor-title">Add topic</h2>
+      </div>
+      <label>Topic name <input name="topicName" required maxlength="50" autofocus></label>
+      <p class="error" id="topic-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancel-topic" type="button">Cancel</button>
+        <button class="primary" id="save-topic" type="submit">Create topic</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="question-form">
       <div class="dialog-heading">
-        <h2 id="editor-title">Add question</h2>
+        <h2 id="editor-title">Add entry</h2>
         <button id="close-editor" class="icon-button" type="button" aria-label="Close editor">×</button>
       </div>
-      <label>Question <input name="question" required maxlength="240" autofocus></label>
-      <label>Answer <textarea name="answer" required rows="5"></textarea></label>
-      <label>Section <input name="section" list="section-options" required maxlength="50" placeholder="Choose or type a section"></label>
-      <datalist id="section-options"></datalist>
-      <label>Tags <input name="tags" placeholder="e.g. teamwork, STAR" aria-describedby="tags-hint"></label>
-      <p class="hint" id="tags-hint">Separate tags with commas.</p>
+      <div class="question-details">
+        <label>Topic <input name="section" list="section-options" required maxlength="50" placeholder="Choose or type a topic"></label>
+        <datalist id="section-options"></datalist>
+        <label>Category <select name="category" required></select></label>
+        <label>Tags <input name="tags" placeholder="e.g. teamwork, STAR" aria-describedby="tags-hint"><span class="hint" id="tags-hint">Separate tags with commas.</span></label>
+      </div>
+      <label><span id="entry-title-label">Question</span><input name="question" required maxlength="240" autofocus></label>
+      <div id="blog-url-field" hidden>
+        <label>Blog URL <input name="url" type="url" placeholder="https://example.com/article"></label>
+      </div>
+      <div class="answer-editor-heading">
+        <label for="answer-input" id="entry-content-label">Answer</label>
+        <div class="editor-tools">
+          <button class="secondary" id="attach-image" type="button">Attach image</button>
+          <button class="secondary" id="toggle-preview" type="button" aria-controls="answer-preview" aria-expanded="false">Show preview</button>
+        </div>
+      </div>
+      <input id="image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+      <p class="hint" id="answer-hint">Paste formatted text, LaTeX formulas, or screenshots, then use Show preview to check them.</p>
+      <div class="answer-editor">
+        <textarea id="answer-input" name="answer" required rows="14" aria-describedby="answer-hint" spellcheck="false"></textarea>
+        <div class="answer-preview markdown" id="answer-preview" role="region" aria-label="Content preview" tabindex="0" hidden></div>
+      </div>
       <p id="editor-error" class="error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="secondary" id="cancel-editor" type="button">Cancel</button>
-        <button class="primary" id="save-question" type="submit">Save question</button>
+        <button class="primary" id="save-question" type="submit">Save entry</button>
       </div>
     </form>
   </dialog>

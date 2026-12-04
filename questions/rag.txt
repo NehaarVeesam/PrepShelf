@@ -1,0 +1,37 @@
+Section: RAG
+
+---
+ID: 22024fc8-b001-47e8-87f7-7dc5d61db095
+Question: Define RAG
+Category: Definitions
+Tags: 
+Answer:
+  RAG (Retrieval-Augmented Generation) is an AI architecture that combines information retrieval with a Large Language Model (LLM) to generate accurate, context-aware responses using external knowledge sources.
+
+  Instead of relying only on the LLM's pre-trained knowledge, RAG retrieves relevant information from external documents or a vector database and passes it to the LLM as context to generate an answer.
+
+---
+ID: 69628827-23de-4f7c-8623-6b44c9049f18
+Question: A RAG chatbot keeps returning an outdated policy even though the vector database was re-indexed. What would you investigate?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would investigate the complete RAG pipeline rather than assuming the vector database is the issue.
+
+  1. Document ingestion: Verify whether the latest policy document was successfully picked up and processed by the ingestion pipeline.
+
+  2. Chunking and embeddings: Check whether the updated document was correctly split into chunks and new embeddings were generated.
+
+  3. Vector database: Verify whether the latest chunks are stored and whether outdated chunks are still present. Re-indexing may add new vectors without removing old ones.
+
+  4. Metadata and versioning: Check document IDs, timestamps, version numbers, and metadata filters to ensure the system retrieves the latest policy.
+
+  5. Retrieval: Inspect the top-K results from similarity search to confirm whether the updated policy is actually being retrieved.
+
+  6. Caching: Check whether Redis, application-level caching, or semantic caching is returning previously stored results.
+
+  7. Prompt and LLM: If the latest policy is retrieved correctly but the chatbot still provides outdated information, inspect the prompt, conversation history, and context passed to the LLM.
+
+  Finally, I would trace one query end-to-end, from document ingestion to the final response, to identify exactly where the outdated information is introduced.
+
+  My key approach would be to first inspect the retrieved chunks. If they contain outdated information, it's a retrieval or indexing issue. If they contain the latest policy but the answer is still outdated, it's likely a prompt or LLM generation issue.
