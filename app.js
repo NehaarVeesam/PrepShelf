@@ -2,6 +2,9 @@
 
 const navigation = document.querySelector("#sections");
 const search = document.querySelector("#search");
+const topicOutline = document.querySelector("#topic-outline");
+const subtopicFilters = document.querySelector("#subtopic-filters");
+const addSubtopic = document.querySelector("#add-subtopic");
 const categoryFilters = document.querySelector("#category-filters");
 const tagFilters = document.querySelector("#tag-filters");
 const results = document.querySelector("#questions");
@@ -26,6 +29,8 @@ const topicName = topicForm.elements.topicName;
 const topicError = document.querySelector("#topic-error");
 const cancelTopic = document.querySelector("#cancel-topic");
 const saveTopic = document.querySelector("#save-topic");
+const sectionInput = form.elements.section;
+const subtopicInput = form.elements.subtopic;
 const saveButton = document.querySelector("#save-question");
 const categoryInput = form.elements.category;
 const blogUrlInput = form.elements.url;
@@ -93,7 +98,9 @@ try {
   saved = JSON.parse(localStorage.getItem(bookmarkKey)) ?? legacy?.saved ?? [];
 } catch {}
 let activeSection = allQuestions;
+let activeSubtopic = null;
 let activeCategory = null;
+let topicParent = null;
 let randomQuestionId = null;
 const selectedTags = new Set();
 const openAnswers = new Set();
@@ -159,6 +166,27 @@ function renderSections() {
     });
     if (section === savedQuestions) item.classList.add("saved-section");
     item.setAttribute("aria-pressed", String(section === activeSection));
+    item.append(element("span", "", label), element("span", "section-count", count));
+    return item;
+  }));
+}
+
+function renderSubtopics(questions) {
+  topicOutline.hidden = typeof activeSection !== "string";
+  const names = topicOutline.hidden ? [] : library.subtopics?.[activeSection] ?? [];
+  subtopicFilters.hidden = names.length === 0;
+  if (subtopicFilters.hidden) return;
+
+  const choices = [[null, "Whole topic"], ["", "Main topic only"], ...names.map((name) => [name, name])];
+  subtopicFilters.replaceChildren(...choices.map(([value, label], index) => {
+    const count = value === null ? questions.length : questions.filter((entry) => (entry.subtopic ?? "") === value).length;
+    const item = button("category-button", undefined, () => {
+      activeSubtopic = value;
+      randomQuestionId = null;
+      renderQuestions();
+      subtopicFilters.children[index]?.focus();
+    });
+    item.setAttribute("aria-pressed", String(value === activeSubtopic));
     item.append(element("span", "", label), element("span", "section-count", count));
     return item;
   }));
@@ -274,6 +302,9 @@ function questionCard(question, grouped = false) {
   if (typeof activeSection === "symbol") {
     meta.append(element("span", "card-section", question.section));
   }
+  if (activeSubtopic === null && question.subtopic) {
+    meta.append(element("span", "card-subtopic", question.subtopic));
+  }
   if (!grouped && !activeCategory) {
     meta.append(element("span", "card-category", question.category));
   }
@@ -303,7 +334,10 @@ function renderQuestionGroups(questions) {
 function renderQuestions(pickRandom = false) {
   sectionTitle.textContent = activeSection === allQuestions ? "All entries"
     : activeSection === savedQuestions ? "Saved for review" : activeSection;
-  const topicQuestions = sectionQuestions();
+  const allTopicQuestions = sectionQuestions();
+  renderSubtopics(allTopicQuestions);
+  const topicQuestions = activeSubtopic === null ? allTopicQuestions
+    : allTopicQuestions.filter((question) => (question.subtopic ?? "") === activeSubtopic);
   renderCategories(topicQuestions);
   const inSection = activeCategory ? topicQuestions.filter((question) => question.category === activeCategory) : topicQuestions;
   const tags = [...new Set(inSection.flatMap((question) => question.tags))].sort((a, b) => a.localeCompare(b));
@@ -314,7 +348,7 @@ function renderQuestions(pickRandom = false) {
 
   const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matching = inSection.filter((question) => {
-    const searchable = [question.question, question.answer, question.section, question.category, question.url, ...question.tags].join(" ").toLowerCase();
+    const searchable = [question.question, question.answer, question.section, question.subtopic, question.category, question.url, ...question.tags].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term))
       && [...selectedTags].every((tag) => question.tags.includes(tag));
   });
@@ -370,8 +404,9 @@ function render() {
   renderQuestions();
 }
 
-function selectSection(section, category = null) {
+function selectSection(section, category = null, subtopic = null) {
   activeSection = section;
+  activeSubtopic = subtopic;
   activeCategory = category;
   randomQuestionId = null;
   selectedTags.clear();
@@ -392,12 +427,20 @@ function openEditor(question) {
   }));
   form.elements.question.value = question?.question ?? "";
   answerInput.value = question?.answer ?? "";
-  form.elements.section.value = question?.section ?? (typeof activeSection === "string" ? activeSection : "");
+  sectionInput.value = question?.section ?? (typeof activeSection === "string" ? activeSection : "");
+  subtopicInput.value = question ? question.subtopic ?? "" : activeSubtopic ?? "";
+  updateSubtopicOptions();
   categoryInput.value = question?.category ?? activeCategory ?? defaultCategory;
   blogUrlInput.value = question?.url ?? "";
   form.elements.tags.value = question?.tags.join(", ") ?? "";
   updateEditorFields();
   editor.showModal();
+}
+
+function updateSubtopicOptions() {
+  const section = sections().find((name) => name.toLowerCase() === sectionInput.value.trim().toLowerCase());
+  const names = section === undefined ? [] : library.subtopics?.[section] ?? [];
+  document.querySelector("#subtopic-options").replaceChildren(...names.map((name) => new Option(name, name)));
 }
 
 function updateEditorFields() {
@@ -490,6 +533,7 @@ imageInput.addEventListener("change", () => {
 });
 previewButton.addEventListener("click", () => setPreview(answerPreview.hidden));
 categoryInput.addEventListener("change", updateEditorFields);
+sectionInput.addEventListener("input", updateSubtopicOptions);
 answerInput.addEventListener("input", () => {
   if (!answerPreview.hidden) refreshPreview();
 });
@@ -524,6 +568,7 @@ form.addEventListener("submit", async (event) => {
   if (saveButton.disabled) return;
   const data = new FormData(form);
   const section = data.get("section").trim();
+  const subtopic = subtopicInput.value.trim();
   const category = data.get("category");
   const question = data.get("question").trim();
   const answer = answerInput.value;
@@ -548,11 +593,11 @@ form.addEventListener("submit", async (event) => {
     library = await requestLibrary("/api/questions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, section, category, question, answer, tags, url }),
+      body: JSON.stringify({ id, section, subtopic, category, question, answer, tags, url }),
     });
     editor.close();
     search.value = "";
-    selectSection(library.entry.section, library.entry.category);
+    selectSection(library.entry.section, library.entry.category, library.entry.subtopic ?? "");
     document.querySelector(`[aria-controls="answer-${library.entry.id}"]`)?.focus();
     announce(id ? "Entry updated." : "Entry added.");
   } catch (error) {
@@ -576,11 +621,18 @@ async function requestLibrary(endpoint, options) {
   return data;
 }
 
-addTopic.addEventListener("click", () => {
+function openTopicEditor(parent = null) {
+  topicParent = parent;
   topicForm.reset();
   topicError.hidden = true;
+  document.querySelector("#topic-editor-title").textContent = parent ? `Add subtopic to ${parent}` : "Add topic";
+  document.querySelector("#topic-name-label").textContent = parent ? "Subtopic name" : "Topic name";
+  saveTopic.textContent = parent ? "Create subtopic" : "Create topic";
   topicEditor.showModal();
-});
+}
+
+addTopic.addEventListener("click", () => openTopicEditor());
+addSubtopic.addEventListener("click", () => openTopicEditor(activeSection));
 cancelTopic.addEventListener("click", () => topicEditor.close());
 topicEditor.addEventListener("cancel", (event) => {
   if (saveTopic.disabled) event.preventDefault();
@@ -589,8 +641,9 @@ topicForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (saveTopic.disabled) return;
   const name = topicName.value.trim();
+  const isSubtopic = topicParent !== null;
   if (!name) {
-    topicError.textContent = "Enter a topic name.";
+    topicError.textContent = isSubtopic ? "Enter a subtopic name." : "Enter a topic name.";
     topicError.hidden = false;
     topicName.focus();
     return;
@@ -600,16 +653,16 @@ topicForm.addEventListener("submit", async (event) => {
   topicName.readOnly = true;
   topicError.hidden = true;
   try {
-    library = await requestLibrary("/api/topics", {
+    library = await requestLibrary(isSubtopic ? "/api/subtopics" : "/api/topics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, topic: topicParent }),
     });
     topicEditor.close();
     search.value = "";
-    selectSection(library.topic);
-    navigation.querySelector('[aria-pressed="true"]')?.focus();
-    announce("Topic created.");
+    selectSection(library.topic, null, library.subtopic ?? null);
+    (isSubtopic ? subtopicFilters : navigation).querySelector('[aria-pressed="true"]')?.focus();
+    announce(isSubtopic ? "Subtopic created." : "Topic created.");
   } catch (error) {
     topicError.textContent = error.message;
     topicError.hidden = false;

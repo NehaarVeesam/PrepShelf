@@ -1,8 +1,106 @@
 Section: RAG
+Subtopic: Retrieval Methods
+
+---
+ID: 4068df94-43f0-4612-b76a-3b5156a86859
+Question: How do you decide the optimal Top-K value?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I decide the optimal Top-K value through experimentation and evaluation rather than choosing an arbitrary number.
+
+  First, I start with a baseline value, such as K=5, and evaluate the retrieved documents for relevance and coverage.
+
+  Then I experiment with different values, such as K=3, 5, 10, and 15, and measure:
+
+  1.  Precision@K: How many retrieved documents are actually relevant?
+      
+  2.  Recall@K: How many relevant documents are successfully retrieved?
+      
+  3.  Context Quality: Are the retrieved chunks relevant and free from unnecessary information?
+      
+  4.  Answer Accuracy: Does increasing K improve the LLM's final answer?
+      
+  5.  Latency and Cost: Does retrieving more chunks increase response time and token consumption?
+
+  Finally, I select the K value that provides the best balance between retrieval quality, answer accuracy, latency, and cost based on evaluation results.
+
+---
+ID: 948fbf0e-1613-42f9-ae9a-278da086762e
+Question: Suppose your RAG system retrieves 10 documents, but some documents are irrelevant to the user's query. How would you improve the retrieval quality?
+Category: Scenario-Based Questions
+Subtopic: Retrieval Methods
+Tags: 
+Answer:
+  I would introduce a Reranking mechanism after the initial retrieval.
+
+  First, I would retrieve a larger set of candidate documents using Hybrid Search. Then, I would use a Cross-Encoder Reranker to evaluate the relevance of each document against the user query.
+
+  Finally, I would select the top relevant documents and pass them to the LLM as context.
+
+---
+ID: 72e3e338-16c9-418b-9ad0-aadecef6dcdf
+Question: BM25 Retrieval
+Category: Definitions
+Tags: 
+Answer:
+  BM25 (Best Matching 25) is a keyword-based information retrieval algorithm used to find relevant documents based on the query terms.
+
+  It calculates a relevance score by considering:
+
+  -   Term Frequency (TF): How frequently a query term appears in a document.
+  -   Inverse Document Frequency (IDF): How important or rare a term is across all documents.
+  -   Document Length: Adjusts the score based on document length to avoid favoring longer documents.
+
+  Key point: BM25 is a sparse retrieval technique commonly used in Hybrid RAG to retrieve documents based on keyword matching rather than semantic meaning.
+
+---
+ID: 85e82896-88f7-4c95-a53a-39c22b3f0d48
+Question: Reciprocal Rank Fusion
+Category: Definitions
+Tags: 
+Answer:
+  RRF (Reciprocal Rank Fusion) is a ranking algorithm used in Hybrid RAG to combine results from multiple retrieval methods, such as Semantic Search and Keyword Search, into a single ranked list.
+
+  Formula:
+
+  \[RRF(d) = \sum_{r \in R} \frac{1}{k + rank_r(d)}\]
+
+  Where:
+
+  -   d \= Document
+      
+  -   R \= Retrieval result lists
+      
+  -   rank(d) \= Document's position in a result list
+      
+  -   k \= Constant, typically 60
+      
+
+  Key point: Documents ranked higher across multiple retrieval methods receive higher RRF scores.
+
+---
+ID: eacc7993-041a-43a5-a5f7-42c1799e0c15
+Question: What are the different retrieval methods in RAG?
+Category: Interview Questions
+Subtopic: Retrieval Methods
+Tags: 
+Answer:
+  The major retrieval methods are:
+  1.  Vector Search (Semantic Search): Retrieves documents based on semantic similarity using embeddings.
+  2.  Keyword Search: Retrieves documents based on matching keywords.
+  3.  BM25 Search: Uses a probabilistic ranking algorithm to retrieve documents based on keyword relevance.
+  4.  Hybrid Search: Combines keyword search and vector search.
+  5.  Metadata Filtering: Filters documents using metadata such as date, category, department, or document type.
+  6.  Multi-Query Retrieval: Generates multiple variations of the user query and retrieves documents for each.
+  7.  Parent-Child Retrieval: Retrieves small chunks but provides their larger parent documents as context.
+  8.  Contextual Compression: Removes irrelevant information from retrieved documents.
+  9.  MMR (Maximum Marginal Relevance): Retrieves relevant and diverse documents.
+  10.  Reranking: Reorders retrieved documents based on their relevance to the query.
 
 ---
 ID: 22024fc8-b001-47e8-87f7-7dc5d61db095
-Question: Define RAG
+Question: RAG
 Category: Definitions
 Tags: 
 Answer:

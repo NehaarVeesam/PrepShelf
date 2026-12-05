@@ -1,1 +1,21 @@
 Section: LangGraph
+
+---
+ID: aac590c3-7c40-4583-8458-bb67f187b1ae
+Question: LangGraph
+Category: Definitions
+Tags: 
+Answer:
+  LangGraph is a framework built on top of LangChain that helps develop stateful, multi-step AI agent applications using graph-based workflows.
+
+  It allows us to create complex AI agents with better control over execution, state management, and decision-making.
+  Key features of LangGraph:
+  -   Nodes: Represent individual tasks or functions.
+  -   Edges: Define the flow between nodes.
+  -   State Management: Maintains information throughout the workflow.
+  -   Conditional Edges: Supports dynamic decision-making.
+  -   Cycles: Allows agents to repeat tasks until a condition is satisfied.
+  -   Human-in-the-Loop: Allows human intervention and approval.
+  -   Persistence: Supports saving and restoring workflow states.
+
+  In simple words: LangGraph helps build and control complex AI agent workflows.

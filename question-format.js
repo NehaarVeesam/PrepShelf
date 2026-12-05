@@ -28,18 +28,20 @@ function sectionSlug(section) {
   return slug && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? slug : "section";
 }
 
-function formatSection(section, questions) {
-  const blocks = questions.map(({ id, question, category, tags, answer, url }) => [
+function formatSection(section, questions, subtopics = []) {
+  const header = [`Section: ${section}`, ...Array.from(subtopics, (name) => `Subtopic: ${name}`)].join("\n");
+  const blocks = questions.map(({ id, question, category, tags, answer, url, subtopic }) => [
     "---",
     `ID: ${id}`,
     `Question: ${question}`,
     `Category: ${normalizeCategory(category)}`,
+    ...(subtopic ? [`Subtopic: ${subtopic}`] : []),
     `Tags: ${tags.join(", ")}`,
     ...(url ? [`URL: ${url}`] : []),
     "Answer:",
     ...answer.split("\n").map((line) => line ? `  ${line}` : ""),
   ].join("\n"));
-  return [`Section: ${section}`, ...blocks].join("\n\n") + "\n";
+  return [header, ...blocks].join("\n\n") + "\n";
 }
 
 if (typeof module !== "undefined") {

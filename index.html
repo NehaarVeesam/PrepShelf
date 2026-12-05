@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A personal library for interview preparation.">
   <title>PrepShelf | Interview Prep</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="question-format.js" defer></script>
   <script src="vendor/markdown-it.min.js" defer></script>
@@ -58,6 +59,13 @@
           </div>
           <button class="primary" id="add-question" type="button" disabled><span aria-hidden="true">+</span> Add entry</button>
         </div>
+        <div class="topic-outline" id="topic-outline" hidden>
+          <div class="outline-heading">
+            <h3 id="subtopics-title">Subtopics</h3>
+            <button class="secondary" id="add-subtopic" type="button">Add subtopic</button>
+          </div>
+          <div class="subtopic-filters" id="subtopic-filters" role="group" aria-labelledby="subtopics-title" hidden></div>
+        </div>
         <div class="category-filters" id="category-filters" aria-label="Entry category" role="group" hidden></div>
         <div class="library-controls">
           <label class="search">
@@ -80,7 +88,7 @@
       <div class="dialog-heading">
         <h2 id="topic-editor-title">Add topic</h2>
       </div>
-      <label>Topic name <input name="topicName" required maxlength="50" autofocus></label>
+      <label><span id="topic-name-label">Topic name</span><input name="topicName" required maxlength="50" autofocus></label>
       <p class="error" id="topic-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="secondary" id="cancel-topic" type="button">Cancel</button>
@@ -98,6 +106,8 @@
       <div class="question-details">
         <label>Topic <input name="section" list="section-options" required maxlength="50" placeholder="Choose or type a topic"></label>
         <datalist id="section-options"></datalist>
+        <label>Subtopic <input name="subtopic" list="subtopic-options" maxlength="50" placeholder="Optional"></label>
+        <datalist id="subtopic-options"></datalist>
         <label>Category <select name="category" required></select></label>
         <label>Tags <input name="tags" placeholder="e.g. teamwork, STAR" aria-describedby="tags-hint"><span class="hint" id="tags-hint">Separate tags with commas.</span></label>
       </div>

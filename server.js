@@ -26,6 +26,7 @@ const files = new Map([
   ["/", ["index.html", "text/html"]],
   ["/index.html", ["index.html", "text/html"]],
   ["/styles.css", ["styles.css", "text/css"]],
+  ["/favicon.svg", ["favicon.svg", "image/svg+xml"]],
   ["/app.js", ["app.js", "text/javascript"]],
   ["/question-format.js", ["question-format.js", "text/javascript"]],
   ["/vendor/markdown-it.min.js", ["vendor/markdown-it.min.js", "text/javascript"]],
@@ -64,10 +65,15 @@ function readLibrary() {
     const filename = path.join(directory, file.name);
     const [header, ...blocks] = fs.readFileSync(filename, "utf8")
       .replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/^---[ \t]*$/m);
-    const name = field(header.trim(), "Section", file.name);
+    const [sectionLine, ...subtopicLines] = header.trim().split("\n").filter((line) => line.trim());
+    const name = field(sectionLine, "Section", file.name);
     const key = name.toLowerCase();
-    if (!name || name.includes("\n") || sections.has(key)) {
+    if (!name || sections.has(key)) {
       throw new RequestError(500, `${file.name} needs a unique, non-empty section name on one line.`);
+    }
+    const subtopics = new Map();
+    for (const line of subtopicLines) {
+      readSubtopic(line, subtopics, file.name);
     }
     const entries = blocks.map((block) => {
       const [idLine, questionLine, ...details] = block.replace(/^\n/, "").split("\n");
@@ -78,6 +84,7 @@ function readLibrary() {
       if (!questionCategories.includes(category)) {
         throw new RequestError(500, `${file.name} has an invalid category. Choose ${questionCategories.join(", ")}.`);
       }
+      const subtopic = details[0]?.startsWith("Subtopic:") ? readSubtopic(details.shift(), subtopics, file.name) : "";
       const tags = normalizeTags(field(details.shift(), "Tags", file.name).split(","));
       const url = details[0]?.startsWith("URL:") ? field(details.shift(), "URL", file.name) : "";
       const [answerLine, ...lines] = details;
@@ -91,9 +98,9 @@ function readLibrary() {
         throw new RequestError(500, `Check the ID, title, and indented content in ${file.name}.`);
       }
       ids.add(id);
-      return { id, section: name, category, question, answer, tags, ...(url ? { url } : {}) };
+      return { id, section: name, category, question, answer, tags, ...(url ? { url } : {}), ...(subtopic ? { subtopic } : {}) };
     });
-    sections.set(key, { name, filename, entries });
+    sections.set(key, { name, filename, entries, subtopics });
   }
   return sections;
 }
@@ -104,7 +111,11 @@ function normalizeTags(tags) {
 
 function publicLibrary(sections) {
   const topics = [...sections.values()];
-  return { sections: topics.map(({ name }) => name), questions: topics.flatMap(({ entries }) => entries) };
+  return {
+    sections: topics.map(({ name }) => name),
+    subtopics: Object.fromEntries(topics.map(({ name, subtopics }) => [name, [...subtopics.values()]])),
+    questions: topics.flatMap(({ entries }) => entries),
+  };
 }
 
 function sectionPath(section) {
@@ -126,12 +137,28 @@ function writeAtomically(filename, contents) {
   }
 }
 
-function writeSection({ filename, name, entries }) {
-  writeAtomically(filename, formatSection(name, entries));
+function writeSection({ filename, name, entries, subtopics }) {
+  writeAtomically(filename, formatSection(name, entries, subtopics.values()));
 }
 
 function validTopicName(name) {
   return typeof name === "string" && Boolean(name.trim()) && name.trim().length <= 50 && !/[\r\n]/.test(name);
+}
+
+function registerSubtopic(subtopics, name) {
+  const key = name.toLowerCase();
+  if (!subtopics.has(key)) subtopics.set(key, name);
+  return subtopics.get(key);
+}
+
+function readSubtopic(line, subtopics, filename) {
+  const name = field(line, "Subtopic", filename);
+  if (!validTopicName(name)) throw new RequestError(500, `Check the subtopic name in ${filename}.`);
+  return registerSubtopic(subtopics, name);
+}
+
+function emptyTopic(name) {
+  return { name, filename: sectionPath(name), entries: [], subtopics: new Map() };
 }
 
 function createTopic(data) {
@@ -142,20 +169,36 @@ function createTopic(data) {
   const key = name.toLowerCase();
   const topics = readLibrary();
   if (topics.has(key)) throw new RequestError(409, "A topic with that name already exists.");
-  const topic = { name, filename: sectionPath(name), entries: [] };
+  const topic = emptyTopic(name);
   writeSection(topic);
   topics.set(key, topic);
   return { ...publicLibrary(topics), topic: name };
 }
 
+function createSubtopic(data) {
+  if (!validTopicName(data?.name)) throw new RequestError(400, "Enter a subtopic name of 1 to 50 characters.");
+  if (!validTopicName(data.topic)) throw new RequestError(400, "Choose a main topic.");
+  const topics = readLibrary();
+  const topic = topics.get(data.topic.trim().toLowerCase());
+  if (!topic) throw new RequestError(404, "This topic was removed from the text files. Reload the library.");
+  const name = data.name.trim();
+  if (topic.subtopics.has(name.toLowerCase())) throw new RequestError(409, "This topic already has a subtopic with that name.");
+  registerSubtopic(topic.subtopics, name);
+  writeSection(topic);
+  return { ...publicLibrary(topics), topic: topic.name, subtopic: name };
+}
+
 function saveQuestion(data) {
-  const { id, question, section, category, answer, tags, url } = data ?? {};
+  const { id, question, section, category, answer, tags, url, subtopic } = data ?? {};
   if (typeof question !== "string" || !question.trim() || question.trim().length > 240 || /[\r\n]/.test(question)
     || !validTopicName(section)
     || typeof answer !== "string" || (url !== undefined && typeof url !== "string")
     || !Array.isArray(tags) || tags.some((tag) => typeof tag !== "string" || /[,\r\n]/.test(tag))
     || (id != null && typeof id !== "string")) {
     throw new RequestError(400, "Enter a valid title, topic, and comma-separated tags.");
+  }
+  if (subtopic !== undefined && subtopic !== "" && !validTopicName(subtopic)) {
+    throw new RequestError(400, "Enter a subtopic name of 1 to 50 characters or leave it blank.");
   }
 
   const library = readLibrary();
@@ -170,7 +213,10 @@ function saveQuestion(data) {
     throw new RequestError(400, "Use an http or https link for a topic blog.");
   }
   if (!answer.trim() && !blogUrl) throw new RequestError(400, "Enter content or provide a blog URL.");
-  const target = library.get(key) ?? { name: section.trim(), filename: sectionPath(section.trim()), entries: [] };
+  const target = library.get(key) ?? emptyTopic(section.trim());
+  const subtopics = new Map(target.subtopics);
+  const selectedSubtopic = subtopic?.trim() ?? (previous === target ? priorEntry?.subtopic : "");
+  const canonicalSubtopic = selectedSubtopic ? registerSubtopic(subtopics, selectedSubtopic) : "";
   const entry = {
     id: id ?? randomUUID(),
     section: target.name,
@@ -179,10 +225,12 @@ function saveQuestion(data) {
     answer: trimBlankLines(answer.replace(/\r\n?/g, "\n")),
     tags: normalizeTags(tags),
     ...(blogUrl ? { url: blogUrl } : {}),
+    ...(canonicalSubtopic ? { subtopic: canonicalSubtopic } : {}),
   };
 
   const next = {
     ...target,
+    subtopics,
     entries: previous === target
       ? target.entries.map((item) => item.id === id ? entry : item)
       : [entry, ...target.entries],
@@ -282,7 +330,7 @@ function loginPage(response, status = 200, message = "") {
   response.writeHead(status, {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
-    "Content-Security-Policy": "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   });
   response.end(html);
 }
@@ -338,7 +386,8 @@ const server = http.createServer(async (request, response) => {
     if (request.url === "/signed-out" && request.method === "GET") {
       return redirect(response, signedIn ? "/" : signedOutLocation);
     }
-    if (!signedIn && !(request.url === "/styles.css" && request.method === "GET")) {
+    const publicAsset = request.method === "GET" && ["/styles.css", "/favicon.svg"].includes(request.url);
+    if (!signedIn && !publicAsset) {
       if (request.method === "GET" && (request.url === "/" || request.url === "/index.html")) {
         return redirect(response, "/login");
       }
@@ -362,6 +411,9 @@ const server = http.createServer(async (request, response) => {
     }
     if (request.url === "/api/topics" && request.method === "POST") {
       return json(response, 201, createTopic(await readJson(request)));
+    }
+    if (request.url === "/api/subtopics" && request.method === "POST") {
+      return json(response, 201, createSubtopic(await readJson(request)));
     }
     const asset = files.get(request.url);
     if (asset && request.method === "GET") {
