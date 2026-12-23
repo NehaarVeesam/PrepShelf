@@ -1,6 +1,279 @@
 Section: LLM
 
 ---
+ID: 3c950053-d2f7-4952-aee8-7713d7a25156
+Question: Your LLM returns valid JSON but incorrect information. How would you solve this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would separate the problem into three validation layers.
+
+  | Validation Layer | Responsibility |
+  |---|---|
+  | Schema Validation | Verify data types, fields and structure |
+  | Business Validation | Verify domain-specific constraints |
+  | Factual Validation | Verify claims against evidence or ground truth |
+
+  Pydantic handles schema validation. Custom validators can enforce business rules. Factual validation requires source verification, evaluation models or deterministic checks wherever possible.
+
+---
+ID: 5c68b8b8-e912-4838-b0dc-a85de3c47332
+Question: Your self-hosted LLM application performs well with five concurrent users. When traffic increases to 500 concurrent users, latency increases significantly, and GPU out-of-memory errors occur. How would you scale the system?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would first identify the resource bottleneck by monitoring the following metrics.
+
+  -   GPU utilization
+  -   GPU memory utilization
+  -   KV cache consumption
+  -   Request queue length
+  -   Input and output token distributions
+  -   Tokens generated per second
+  -   P95 and P99 latency
+  -   Request failure rate
+
+  I would then optimize the serving architecture.
+
+  Optimization Strategies
+  | Technique | Purpose |
+  | --- | --- |
+  | Continuous batching | Improve GPU throughput |
+  | PagedAttention | Improve KV cache memory management |
+  | Quantization | Reduce model memory consumption |
+  | Prefix caching | Reuse repeated prompt computation |
+  | Horizontal scaling | Distribute requests across replicas |
+  | Tensor parallelism | Distribute model computation across GPUs |
+  | Rate limiting | Prevent excessive request load |
+  | Request queuing | Manage traffic spikes |
+  | Token limits | Control per-request resource consumption |
+  | Autoscaling | Adjust capacity based on demand |
+
+  I would consider using vLLM for efficient inference serving with continuous batching and PagedAttention.
+
+  Finally, I would perform load testing with realistic prompt lengths and output lengths to determine how many concurrent requests each GPU can support within the latency requirements.
+
+  **Key takeaway:** Production LLM scalability requires balancing throughput, latency, GPU memory, output quality and infrastructure cost.
+
+---
+ID: b5d23064-13a5-47e3-afd0-0fe7be0721e1
+Question: You are using an LLM to extract structured information from documents. Sometimes it returns invalid JSON, missing fields or additional explanatory text, causing downstream API failures. How would you solve this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would implement a structured output pipeline with schema enforcement and validation.
+
+  ### 1\. Schema definition
+
+  Define the expected output using JSON Schema or Pydantic.
+  from pydantic import BaseModel, Field
+  class Invoice(BaseModel):
+
+  ### 2\. Structured generation
+  Use native structured outputs, schema-constrained decoding or strict tool calling where supported.
+
+  3. Validation
+  invoice = Invoice.model_validate_json(response)
+
+  ### 4\. Failure handling
+
+  -   Catch validation errors.
+  -   Retry with specific validation feedback.
+  -   Limit retry attempts.
+  -   Handle missing information explicitly.
+  -   Log failures for further analysis.
+
+  I would also validate the extracted values against the source document because schema-valid JSON can still contain incorrect information.
+
+  **Key takeaway:** Schema enforcement ensures structural correctness. Factual correctness requires separate validation.
+
+---
+ID: 3919ced0-0b65-43c6-90f8-6c84547071fa
+Question: Your LLM generates different answers every time you provide the same input. The application requires consistent and deterministic responses. How would you handle this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  The variation could originate from the token sampling strategy or other nondeterministic components in the pipeline.
+
+  I would investigate the following generation parameters.
+  | Parameter | Purpose |
+  | --- | --- |
+  | Temperature | Controls randomness |
+  | Top-K | Restricts sampling to the K most probable tokens |
+  | Top-P | Restricts sampling based on cumulative probability |
+  | Seed | Helps reproduce sampling where supported |
+  | Max tokens | Controls maximum generated output length |
+
+  Temperature modifies the probability distribution.
+  \[
+  P_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}}
+  \]
+  Lower temperatures concentrate probabilities around higher-scoring tokens, while higher temperatures increase diversity.
+  Solutions
+  - Use greedy decoding where available.
+  - Set temperature to zero where supported.
+  - Disable sampling for deterministic local generation.
+  - Maintain consistent model versions and prompts.
+  - Fix random seeds where supported.
+  - Ensure retrieved context is consistent.
+  - Use schema-constrained generation.
+  Even with these settings, complete reproducibility may be affected by hardware operations, batching and backend changes.
+
+  Key takeaway: Deterministic generation improves consistency, but it does not guarantee factual correctness.
+
+---
+ID: 0efa4977-910c-464e-83bc-92f263717fe9
+Question: Your LLM supports a context window of 8,192 tokens, but you need to process a document containing 100,000 tokens. How would you handle this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  My approach would depend on the actual task.
+  | Task | Approach |
+  | --- | --- |
+  | Document question answering | RAG |
+  | Complete document summarization | Hierarchical summarization |
+  | Information extraction | Chunk-wise extraction and aggregation |
+  | Cross-document comparison | Retrieval and multi-stage processing |
+  | Global document reasoning | Long-context model or hierarchical processing |
+
+  For document question answering, I would implement the following pipeline.
+
+  1.  Split documents into meaningful chunks.
+  2.  Generate embeddings.
+  3.  Store embeddings in a vector database.
+  4.  Retrieve relevant chunks based on the query.
+  5.  Rerank retrieved chunks.
+  6.  Pass selected chunks to the LLM.
+  7.  Generate a grounded response.
+
+  I would also reserve sufficient context space for system instructions, the user query and generated output.
+
+  **Key takeaway:** The appropriate context management strategy depends on whether the task requires selective information or complete document coverage.
+
+---
+ID: 118458c8-0c80-4523-a36a-76fe68ab113b
+Question: Your LLM application takes 10 seconds to generate a response. The business requirement is to reduce it to under 3 seconds. How would you optimize it?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would first profile the application and break down the total latency.
+  | Component | Possible bottleneck |
+  | --- | --- |
+  | Network | API communication |
+  | Retrieval | Database or vector search |
+  | Prefill | Processing input tokens |
+  | Decoding | Generating output tokens |
+  | Queuing | Concurrent requests |
+  | Post-processing | Output parsing and validation |
+
+  Based on the bottleneck, I would implement the following optimizations.
+
+  -   Reduce unnecessary input tokens.
+  -   Restrict maximum output tokens.
+  -   Use a smaller or distilled model.
+  -   Apply quantization where hardware supports efficient execution.
+  -   Enable KV caching.
+  -   Use optimized inference engines such as vLLM.
+  -   Implement prefix caching for repeated prompts.
+  -   Parallelize independent operations.
+  -   Enable streaming to improve perceived latency.
+
+  I would benchmark the following metrics before and after optimization.
+
+  -   Time to First Token (TTFT)
+  -   Time Per Output Token (TPOT)
+  -   Tokens per second
+  -   P95 end-to-end latency
+  -   Output quality
+
+  **Key takeaway:** Prefill and decoding have different performance characteristics and require different optimization strategies. Streaming improves perceived responsiveness without necessarily reducing completion time.
+
+---
+ID: cb60725c-79d3-43a0-b222-d7e83e3c640b
+Question: You have deployed an LLM-based application that answers questions about company policies. Sometimes, the model generates convincing but completely incorrect answers. How would you address this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  This is a hallucination problem. An LLM generates tokens based on learned probability distributions, which does not guarantee factual correctness.
+
+  I would address this through the following approaches.
+
+  1.  **Retrieval-Augmented Generation (RAG)** — Retrieve relevant information from trusted company documents and provide it as context.
+  2.  **Prompt engineering** — Instruct the model to answer exclusively using the provided context.
+  3.  **Lower temperature** — Reduce randomness and improve consistency.
+  4.  **Fallback mechanism** — Allow the model to respond with "Insufficient information available."
+  5.  **Citation validation** — Ensure generated claims are supported by retrieved documents.
+  6.  **Evaluation** — Measure faithfulness, factual correctness and hallucination rate.
+
+  I would also investigate whether the failure originates from incorrect retrieval or incorrect generation.
+
+  **Key takeaway:** Reducing temperature alone cannot eliminate hallucinations. Grounding and verification are essential.
+
+---
+ID: fd4bccbc-1099-48b1-8c2b-03738e1159b7
+Question: Attention
+Category: Definitions
+Tags: 
+Answer:
+  Pending
+
+---
+ID: 6873f367-2163-4d8b-81ac-415ef2b22b47
+Question: Paged Attention
+Category: Definitions
+Tags: 
+Answer:
+  Paged attention is a memory-management technique, introduced by vLLM, for storing the KV cache far more efficiently during inference.
+
+  -   Logical blocks are mapped to physical memory blocks through a page table, so the cache doesn't need one giant reserved chunk per request.
+  -   This sharply reduces memory fragmentation: previous systems wasted 60-80% of KV cache memory, while vLLM's paged attention gets that down to under 4% waste.
+  -   The direct payoff is that a GPU can serve significantly more concurrent requests, or longer context windows, at the same memory budget.
+
+---
+ID: b491aed1-1546-4a6b-8c02-2fdbe5bea243
+Question: KV Caching
+Category: Definitions
+Tags: 
+Answer:
+  pending
+
+---
+ID: 1e3f63e3-a1d9-49e5-915c-a31cc9e34294
+Question: What is GPU memory offloading?
+Category: Interview Questions
+Tags: 
+Answer:
+  [GPU](https://www.geeksforgeeks.org/cpp/introduction-to-gpu-computing/) memory offloading moves parts of a model's weights, or its KV cache, from limited GPU memory to CPU RAM (or disk) when the model or context is too large to fit entirely on the GPU.
+
+  -   Lets a model larger than available GPU memory still run, at the cost of extra data-transfer latency.
+  -   Commonly relevant for very long context windows, where the KV cache itself — not the model weights — becomes the memory bottleneck.
+
+---
+ID: 522fc89a-b3b8-4be0-9b37-8c8e13c4ead5
+Question: What is inference optimization?
+Category: Interview Questions
+Tags: 
+Answer:
+  Inference optimization covers techniques that make serving an already-trained model faster and cheaper, without touching its weights through retraining.
+
+  -   ****Quantization:**** reduce weight precision (e.g. FP16 → INT8) to cut memory use and speed up compute.
+  -   ****KV caching:**** avoid recomputing attention for tokens already processed (Q44).
+  -   ****Batching:**** process multiple requests together to use the GPU more efficiently.
+  -   ****Speculative decoding:**** a small, fast "draft" model proposes several upcoming tokens, and the larger "target" model verifies them in a single parallel pass.
+  -   ****Model distillation:**** swap in a smaller, purpose-built model where accuracy allows .
+
+---
+ID: 3c7a8e83-d569-44bc-bb64-271f3bfceff1
+Question: What is the difference between training and inference?
+Category: Interview Questions
+Tags: 
+Answer:
+  These are two distinct phases in a model's lifecycle with very different compute profiles.
+
+  -   ****Training:**** Adjusts model weights on large datasets via backpropagation — compute-heavy, done offline, infrequent.
+  -   ****Inference:**** A forward pass through the already-trained, frozen model to produce an output for a given input — this is what runs every time an agent or app actually calls the model in production.
+
+---
 ID: a37a55ee-6223-4556-8e55-6d7717b0ea7a
 Question: Your LLM application’s latency doubled after increasing the maximum context window. How would you diagnose and fix it?
 Category: Scenario-Based Questions

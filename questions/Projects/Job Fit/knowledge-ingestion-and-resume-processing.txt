@@ -1,0 +1,76 @@
+Section: Knowledge ingestion and resume processing
+
+---
+ID: 77a77c54-2b08-4e23-b0ce-e10f362322fd
+Question: What chunking strategy is used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit primarily uses **job-level document granularity**.
+  Each job posting is treated as an individual retrieval unit and associated with a unique job ID.
+
+  Unlike conventional document-question-answering RAG, arbitrary fixed-size or recursive chunking is unnecessary for this relatively small, structured job catalog.
+
+  Keeping jobs separate also prevents requirements from different job descriptions from being mixed together.
+
+---
+ID: 968fe962-6312-44a3-8541-d9c8e9680fc2
+Question: How is the retrieval query constructed?
+Category: Interview Questions
+Tags: 
+Answer:
+  Instead of directly embedding the entire resume, JobFit constructs a focused query using extracted skills and the candidate's optional target role.
+
+  Target role: AI Engineer
+
+  Extracted skills:
+  Python, LangChain, RAG, PyTorch, Docker
+
+  Retrieval query:
+  AI Engineer Python LangChain RAG PyTorch Docker
+
+  This reduces noise from unrelated resume information, such as contact details and personal descriptions.
+
+  The limitation is that some useful contextual information about projects and professional experience may not be included in the query.
+
+---
+ID: 2065d184-63b0-4af5-9d1e-629d14448110
+Question: How are skills extracted from the resume?
+Category: Interview Questions
+Tags: 
+Answer:
+  The project uses a deterministic, vocabulary-based extraction approach rather than relying on an LLM.
+
+  The skill vocabulary is constructed from the prepared job catalog. The resume is then searched using case-insensitive regular expressions with term-boundary handling.
+
+  For example:
+  Resume:
+  Developed REST APIs using Python, FastAPI
+  and PostgreSQL.
+
+  Extracted skills:
+  - Python
+  - FastAPI
+  - PostgreSQL
+  - REST APIs
+
+  Each extracted skill is associated with supporting resume text and its page number.
+
+  This makes the extraction explainable and reproducible. However, it may miss skills expressed indirectly or through synonyms.
+
+---
+ID: 8f8dffad-a3ba-4ba5-9860-2b4d8f44700e
+Question: How is knowledge ingestion implemented in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  The project has two different data-processing flows.
+  | **Job Catalog Ingestion (Offline)** | **Resume Ingestion (Runtime)** |
+  |---|---|
+  | Offline processing | Runtime processing |
+  | Synthetic job postings | Candidate's PDF resume |
+  | Extract and validate job requirements | Extract candidate skills and qualifications |
+  | Generate searchable job documents | Build a retrieval query |
+  | Store embeddings in Qdrant | Preserve candidate evidence |
+
+  The job catalog acts as the knowledge base, while the resume acts as the source of information for constructing the search query.

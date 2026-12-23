@@ -1,0 +1,205 @@
+Section: Indexing
+
+---
+ID: 91bd7218-e15b-47fb-a821-a5711e27afea
+Question: What is the difference between a vector index and an inverted index?
+Category: Interview Questions
+Tags: 
+Answer:
+  A vector index enables similarity search over numerical vectors. An inverted index maps terms to documents containing those terms and is commonly used for keyword search and BM25 scoring.
+
+---
+ID: a4971f7b-bd74-4877-82a2-251b9aa47246
+Question: Why is vector search sometimes returning irrelevant results even though the index is working correctly?
+Category: Interview Questions
+Tags: 
+Answer:
+  Possible reasons include poor chunking, unsuitable embedding models, ambiguous queries, incorrect metadata filters, low ANN recall or missing lexical search. Index accuracy alone does not guarantee semantic retrieval relevance.
+
+---
+ID: c38184df-6531-4324-aab6-34aafff72aa7
+Question: How would you index one million documents efficiently?
+Category: Interview Questions
+Tags: 
+Answer:
+  Use asynchronous or parallel processing, batch embeddings, deduplication, bulk upserts, checkpointing and rate-limit handling. Select an appropriate ANN index and scale the database through sharding when necessary.
+
+---
+ID: b36e16ed-edbe-4aab-89e9-46d81c2e56d9
+Question: How would you handle failures during incremental indexing?
+Category: Interview Questions
+Tags: 
+Answer:
+  Use persistent job states, retry mechanisms, checkpoints, deterministic IDs and idempotent upserts. Failed jobs can be moved to a dead-letter queue for investigation, and document versions should become active only after successful processing.
+
+---
+ID: e292f6cc-e438-4166-b545-518f48fbe6b4
+Question: How would you implement a production RAG indexing pipeline?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would design an event-driven or scheduled indexing pipeline that detects source changes and processes only new or modified documents.
+
+  After parsing and chunking, I would enrich chunks with metadata, document identifiers, version information and source access permissions. I would perform deduplication using content hashes to avoid redundant processing.
+
+  The chunks would be passed to an embedding model in batches, and the generated embeddings would be upserted into a vector database using deterministic identifiers. Depending on retrieval requirements, I would maintain dense, lexical and metadata indexes.
+
+  For index lifecycle management, I would implement incremental updates, deletion propagation, permission synchronization and embedding versioning. Finally, I would monitor indexing failures, retrieval recall, index freshness and query latency to ensure production reliability.
+
+---
+ID: d3a617a0-4be9-49ba-aa37-bc3cdb94d7c9
+Question: How do you evaluate whether a vector index is performing well?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would compare ANN results against an exact-search baseline to measure index recall, evaluate retrieval relevance using labeled query-document pairs, and measure operational metrics such as P95 latency, index freshness, memory usage and indexing throughput.
+
+  Metrics such as MRR, Precision@K and NDCG can be studied in more detail during the retrieval stage.
+
+---
+ID: 3156209e-2e92-43a2-a682-4ad84b5d91e2
+Question: HNSW vs IVF — which one would you choose?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would consider HNSW when high recall and low query latency are priorities and sufficient memory is available. IVF or IVF-PQ may be more appropriate when handling very large datasets with memory constraints. The final decision should be based on benchmarking against the application's retrieval and latency requirements.
+
+---
+ID: 7a489895-c2a0-4450-8a13-30966a183ebb
+Question: How do you improve recall in HNSW?
+Category: Interview Questions
+Tags: 
+Answer:
+  Increase the search exploration parameter, commonly called `efSearch`. Graph construction quality can also be improved by tuning `M` and `efConstruction`, although these affect memory and indexing costs.
+
+---
+ID: 1cccb280-530a-4b60-ab33-fdfd476062d2
+Question: Why is ANN preferred in production vector databases?
+Category: Interview Questions
+Tags: 
+Answer:
+  ANN significantly reduces search computation and latency for large vector collections while providing a controllable trade-off between search speed and nearest-neighbor recall.
+
+---
+ID: c5e29c17-b1c1-4029-82f9-d2a0bf63e5b6
+Question: What is the relationship between cosine similarity and dot product?
+Category: Interview Questions
+Tags: 
+Answer:
+  When both vectors are L2-normalized to unit length, their dot product equals their cosine similarity. Euclidean distance also produces an equivalent ranking for normalized vectors.
+  The similarity metric should ultimately match the embedding model's training recommendations.
+
+---
+ID: 0051446b-534e-4250-bd2f-c292d5357b3d
+Question: Vector Database
+Category: Definitions
+Tags: 
+Answer:
+  A vector database is a database designed to store, manage and efficiently search high-dimensional vectors.
+
+---
+ID: 2fc130dc-24f5-4752-b170-c83a3b067ae7
+Question: Can you use different embedding models for indexing and retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  Generally, document and query embeddings must be generated in the same compatible vector space. Some retrieval architectures use separate query and document encoders trained jointly for compatibility, but independently trained embedding models should not be mixed without an explicit compatibility mechanism.
+
+---
+ID: 17d70883-7382-4e67-982b-716a55a5f154
+Question: What happens if you change the embedding model?
+Category: Interview Questions
+Tags: 
+Answer:
+  Suppose you initially used a 768-dimensional embedding model and later switched to a 1536-dimensional model.
+
+  The existing vectors cannot be directly compared with the new vectors.
+
+  Even if both models produce the same number of dimensions, their vector spaces may be incompatible.
+
+  **Recommended migration approach**
+  1.  Maintain the existing index for production queries.
+      
+  2.  Create a new index configured for the new model.
+      
+  3.  Regenerate embeddings from the original chunks.
+      
+  4.  Synchronize document changes into the new index.
+      
+  5.  Evaluate retrieval accuracy and latency.
+      
+  6.  Switch production traffic to the new index.
+      
+  7.  Retire the old index after successful validation.
+
+---
+ID: 879fb6fe-5e43-45ed-8f6a-cb9ad1de74f8
+Question: Why not use the LLM itself for generating embeddings?
+Category: Interview Questions
+Tags: 
+Answer:
+  Specialized embedding models are optimized to produce representations suitable for similarity search. Generative LLMs are primarily optimized for text generation. Although representations can be extracted from some LLMs, dedicated embedding models are generally more efficient and appropriate for retrieval.
+
+---
+ID: 5b6267fc-33d2-4c89-8538-3c844f22ef86
+Question: Does a higher embedding dimension mean better retrieval accuracy?
+Category: Interview Questions
+Tags: 
+Answer:
+  Not necessarily. Higher dimensions can represent more information but increase memory and computational requirements. Retrieval quality depends more on model training, domain suitability and evaluation results than dimensionality alone.
+
+---
+ID: 323ec957-5d45-46e1-95fd-c25ebccb4a6f
+Question: How do you prevent a RAG system from retrieving outdated document versions?
+Category: Interview Questions
+Tags: 
+Answer:
+  Maintain version and effective-date metadata, default retrieval to the active version and deactivate obsolete chunks when a new version is published. Historical versions can be retrieved explicitly when required.
+
+  A robust update process should also avoid exposing partially indexed document versions.
+
+---
+ID: ba61930d-e89f-43a4-8a72-52f0be0b58c7
+Question: What happens if a document is deleted from the source but not from the vector database?
+Category: Interview Questions
+Tags: 
+Answer:
+  The RAG system may retrieve stale or unauthorized information, resulting in incorrect answers and potential compliance violations. Deletion propagation should remove or deactivate all associated chunks and invalidate relevant caches.
+
+---
+ID: 48321c68-0a98-48ef-b11b-1d0300f864a1
+Question: How do you keep a RAG knowledge base up to date?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would implement an incremental indexing pipeline using timestamps, content hashes or source change events. New documents are processed and indexed, modified documents have their affected chunks updated, and deleted documents are removed. Deterministic IDs, idempotent upserts and retry mechanisms ensure reliability.
+
+---
+ID: 8248d067-f0c2-48e0-aee1-2a54c80ce68f
+Question: How would you handle duplicate documents in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use document-level content hashing to detect identical documents before processing. After chunking, I would use chunk-level hashing and, where necessary, near-duplicate or semantic similarity techniques to eliminate redundant content.
+
+  **Important:** Semantic similarity does not always mean two chunks contain the same facts. Also, identical content from different sources may have different permissions or citation requirements. Preserve the necessary provenance and access controls during deduplication.
+
+---
+ID: 80d45ed1-11b4-410a-82e4-86ef2576d109
+Question: How do you prevent sensitive data leakage in a RAG application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would implement document-level access control by preserving source permissions in indexed metadata and applying mandatory tenant and authorization filters during retrieval. I would also synchronize permission changes and ensure unauthorized chunks never reach the LLM.
+
+  **Important:** Never rely on the LLM prompt to enforce access control. Authorization must be enforced by the backend or retrieval system.
+
+---
+ID: 619c058e-9688-4afe-a4db-a89c602e819e
+Question: Indexing
+Category: Definitions
+Tags: 
+Answer:
+  **Indexing** is the process of transforming document chunks into searchable representations and organizing them in a search system so that relevant information can be retrieved efficiently.
+
+  Indexing can involve dense vectors, sparse representations, metadata and search-specific data structures.

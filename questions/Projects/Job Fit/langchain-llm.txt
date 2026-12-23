@@ -1,0 +1,183 @@
+Section: Langchain , LLM
+
+---
+ID: 83992ecc-c14e-4e4a-ace4-ffe8804cf601
+Question: Why not use an LLM for the entire skill extraction and matching process?
+Category: Interview Questions
+Tags: 
+Answer:
+  Deterministic matching provides reproducibility, consistency, lower computational cost and explainability.
+
+  LLMs are better suited for identifying implicit relationships and understanding contextual information, but they can also hallucinate or incorrectly infer qualifications.
+
+  Combining both approaches provides a balance between reliability and semantic understanding.
+
+---
+ID: aeab0863-a42e-4c4a-9ba1-f8293ff65c3c
+Question: How do you handle skills that are not explicitly mentioned in a candidate's resume?
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit implements a two-stage skill assessment approach. Initially, deterministic vocabulary-based matching identifies explicitly mentioned skills. Subsequently, an optional LLM-based semantic evidence review examines unmatched required skills against the candidate's project descriptions and professional experience.
+
+  This allows the system to identify implicit skill evidence without requiring exact keyword matches.
+
+  Example - 
+  Developed automated build, testing and deployment
+  pipelines using GitHub Actions.
+
+  JD -
+  Required skill: CI/CD
+
+---
+ID: f029be65-d106-4491-8458-ae994f998580
+Question: What is Ollama, and how is Qwen integrated?
+Category: Interview Questions
+Tags: 
+Answer:
+  Ollama is a runtime for downloading, managing and serving language models locally.
+
+  JobFit connects to Ollama using LangChain's `ChatOpenAI` interface because Ollama exposes an OpenAI-compatible API.
+
+  ```python
+  ChatOpenAI(
+      model="qwen2.5:3b",
+      base_url="http://localhost:11434/v1",
+      api_key="ollama",
+      temperature=0
+  )
+  ```
+
+---
+ID: 6d0fe0c4-0651-4219-8c18-ddd2c894e168
+Question: How does JobFit reduce hallucinations?
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit uses an **evidence-selection architecture** instead of unrestricted explanation generation.
+
+  # Evidence Validation and Explanation Generation
+
+  ```
+         Validated Evidence
+                 |
+         +-------+-------+
+         |       |       |
+         v       v       v
+      skill_1  skill_2  skill_3
+      Python   LangChain Kubernetes
+      Page 1   Page 2   No Evidence
+         |       |       |
+         +-------+-------+
+                 |
+                 v
+              Qwen
+                 |
+                 v
+       Select Allowed Evidence IDs
+                 |
+         +-------+-------+
+         |               |
+         v               v
+    strength_ids       gap_ids
+    skill_1, skill_2   skill_3
+         |               |
+         +-------+-------+
+                 |
+                 v
+      Schema and Evidence Validation
+                 |
+                 v
+     Deterministic Explanation Rendering
+                 |
+                 v
+       Original Resume and Job
+         Description Evidence
+  ```
+
+
+  The model selects evidence identifiers instead of generating quotations or inventing candidate qualifications.
+
+  The application validates selected IDs and generates the final explanation using stored evidence.
+
+  If Qwen produces an invalid response or an API error occurs, the application falls back to a deterministic explanation template. 
+
+  This reduces hallucination risks, although incorrect evidence extraction can still lead to incorrect conclusions.
+
+---
+ID: 46fca605-3cf0-41e5-a057-c3d150c0be81
+Question: What exactly is the role of Qwen in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  This is an important project-specific question.
+
+  JobFit does not use Qwen to independently determine whether a candidate should be recommended.
+
+  Instead, Qwen optionally selects which existing strengths and skill gaps should be highlighted in the explanation.
+
+  The actual explanation is rendered by Python using stored evidence and original source quotes.
+
+  A separate optional semantic evidence review can suggest supporting information for uncovered skills, but these suggestions do not modify recommendation decisions.
+
+  This design limits the LLM's responsibility and makes recommendations more reliable.
+
+---
+ID: da8a0f74-8020-41bb-aa3f-5942a7cd6447
+Question: What is LCEL?
+Category: Interview Questions
+Tags: 
+Answer:
+  **LCEL — LangChain Expression Language.**
+
+  It is a declarative mechanism for composing LangChain components into executable pipelines using the pipe operator.
+
+  JobFit uses the following pattern:
+  chain = prompt | model | output_parser
+
+  result = chain.invoke(inputs)
+
+  LLM Explanation Generation Pipeline
+
+  ```
+  Input
+  (Available Strengths and Skill Gaps)
+            |
+            v
+  ChatPromptTemplate
+  (Construct Instructions and Input Messages)
+            |
+            v
+  Qwen Model
+  (Select Evidence Identifiers)
+            |
+            v
+  PydanticOutputParser
+            |
+            v
+  Validated Python Object
+  (Convert LLM Output into Structured Data)
+  ```
+
+  LCEL simplifies the composition of prompts, language models, parsers and other runnable components.
+
+---
+ID: 0b2496b3-18f4-4628-a365-1c2f568746dd
+Question: Where exactly is LangChain used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  LangChain is used for several components rather than controlling the entire application.
+  | **LangChain Component** | **Purpose** |
+  |---|---|
+  | Document | Represent job descriptions and metadata |
+  | HuggingFaceEmbeddings | Generate BGE-M3 embeddings |
+  | QdrantVectorStore | Integrate with Qdrant |
+  | ChatPromptTemplate | Construct LLM prompts |
+  | ChatOpenAI | Connect to local Qwen through Ollama |
+  | PydanticOutputParser | Parse structured LLM responses |
+  | LCEL | Compose the explanation chain |
+
+  **Application Workflow:**
+
+  The application uses regular Python functions to orchestrate its workflow, while LangChain provides abstractions for model integration and AI-related components.

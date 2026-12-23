@@ -1,0 +1,132 @@
+Section: Failure Analysis
+
+---
+ID: 7d3efa25-6c33-4a54-8d34-117cd84ea3cb
+Question: Failure diagnosis cheat sheet
+Category: Definitions
+Tags: 
+Answer:
+  | Observed Problem | Likely Root Cause | Solution |
+  |---|---|---|
+  | Low context recall | Missing relevant chunks | Hybrid search, query expansion, better embeddings |
+  | Low context precision | Noisy retrieval | Reranking, filtering |
+  | High recall, low faithfulness | Generation grounding failure | Grounding prompts, claim verification |
+  | High faithfulness, low correctness | Stale or incorrect source data | Data validation, versioning |
+  | Relevant chunks but incomplete answer | Retrieval-generation mismatch | Improve context assembly |
+  | Retrieved information unrelated to original intent | Semantic drift | Original-query anchoring, reranking |
+  | Information split across chunks | Bad chunking | Overlap, semantic or parent-child chunking |
+  | Correct evidence ignored | Lost in the middle | Context compression and ordering |
+  | Answer generated without evidence | Hallucination | Evidence validation and abstention |
+  | Incorrect document instructions followed | Prompt injection | Trust boundaries and application-level controls |
+  | Correct documents excluded | Metadata or indexing problem | Inspect ingestion and filtering |
+  | Conflicting answers | Multiple conflicting sources | Source prioritization and version management |
+
+---
+ID: 799e58d2-dcc2-432a-8807-191911d2ae2f
+Question: What happens if the correct document exists in the vector database but is not retrieved?
+Category: Interview Questions
+Tags: 
+Answer:
+  Possible causes include poor chunking, weak embedding representations, domain-specific terminology, incorrect metadata filters, low top-k or approximate nearest-neighbor search limitations.
+
+  I would investigate the pipeline stage by stage:
+  | Diagnostic Check | What It Identifies |
+  |---|---|
+  | Verify document ingestion | Whether the document was indexed correctly |
+  | Inspect chunk content | Whether required evidence was preserved |
+  | Inspect metadata filters | Whether relevant documents were excluded |
+  | Check similarity scores | Whether embeddings capture query intent |
+  | Compare exact and approximate search | Whether ANN search misses relevant vectors |
+  | Increase candidate pool | Whether retrieval coverage is insufficient |
+  | Inspect reranking | Whether relevant documents are incorrectly discarded |
+
+  This helps identify the root cause rather than immediately replacing the embedding model.
+
+---
+ID: c5bf976d-5e2f-46cc-a0a3-030a018ae5f7
+Question: What is the Lost in the Middle problem?
+Category: Interview Questions
+Tags: 
+Answer:
+  Lost in the Middle refers to an LLM's tendency to sometimes utilize information at the beginning or end of a long context more effectively than information in the middle.
+
+  Even if the retriever successfully finds the correct information, the generator may overlook it.
+
+  This can be mitigated using reranking, context compression, removing irrelevant chunks, prioritizing important evidence and reducing unnecessary context length.
+
+  A larger context window does not automatically guarantee better RAG performance.
+
+---
+ID: 47efef0f-b8f2-4136-b7f0-37dd91399e0a
+Question: How do you protect RAG systems from adversarial documents?
+Category: Interview Questions
+Tags: 
+Answer:
+  Retrieved documents must be treated as **untrusted data, not trusted instructions**.
+
+  I would implement multiple layers of protection:
+
+  -   Validate document sources and ingestion permissions.
+      
+  -   Apply access control during retrieval.
+      
+  -   Detect suspicious content and quarantine untrusted documents.
+      
+  -   Clearly separate system instructions from retrieved content.
+      
+  -   Restrict tool permissions and validate sensitive actions outside the LLM.
+      
+  -   Maintain document provenance and audit logs.
+      
+  -   Include adversarial examples in the evaluation dataset.
+      
+
+  Prompt instructions alone are insufficient because LLMs can still be influenced by malicious content. Security controls must also exist at the application and infrastructure levels.
+
+---
+ID: c0c2878e-db9a-42df-89fc-2a3769533338
+Question: What is semantic drift in RAG retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  Semantic drift occurs when the retrieval process gradually moves away from the original meaning or intent of the user's query.
+
+  It commonly happens during query rewriting, query expansion, multi-step retrieval and embedding-based similarity search.
+
+---
+ID: 26a0c915-7e22-4b82-a827-e11e89b1f467
+Question: How do you identify whether chunking is causing poor RAG performance?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would inspect the retrieved chunks for failed queries and verify whether the necessary information exists within individual chunks or is fragmented across multiple chunks.
+
+  I would then perform an ablation experiment comparing different chunk sizes, overlaps and chunking strategies using the same golden QA dataset.
+
+  I would compare context precision, context recall, answer correctness and token consumption.
+
+  | Chunk Size | Potential Problem |
+  |---|---|
+  | Too small | Loss of context and fragmented information |
+  | Too large | Irrelevant information, diluted embedding representation |
+  | Excessive overlap | Duplicate retrieval and wasted tokens |
+  | No overlap | Loss of information across chunk boundaries |
+
+---
+ID: 63ccebeb-6ac9-45ec-bf6e-85853f05daec
+Question: What are the common failure modes in a RAG system?
+Category: Interview Questions
+Tags: 
+Answer:
+  | Failure Mode | Explanation |
+  |---|---|
+  | Bad chunking | Documents are split in a way that loses important information or relationships. |
+  | Stale data | The knowledge base contains outdated information. |
+  | Retrieval failure | The retriever fails to find the required evidence. |
+  | Generation failure | The LLM produces an incorrect answer despite having sufficient evidence. |
+  | Missing evidence | Required information is unavailable in the context or knowledge base. |
+  | Semantic drift | Retrieval moves away from the actual intent of the query. |
+  | Adversarial documents | Documents contain misleading information or malicious instructions. |
+  | Retrieval-generation mismatch | Retrieved information is relevant but not effectively usable by the generator. |
+  | Context truncation | Important information is removed due to context window or token limits. |
+  | Lost in the middle | The LLM fails to utilize relevant information located within a long context. |

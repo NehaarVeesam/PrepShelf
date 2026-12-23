@@ -1,0 +1,196 @@
+Section: Chunking
+
+---
+ID: 1ed4050e-0d85-414c-9cba-6a8c201cc882
+Question: Stride
+Category: Definitions
+Tags: 
+Answer:
+  Stride is the distance between the starting positions of two consecutive chunks in sliding-window chunking.
+
+  **Stride = Chunk Size − Chunk Overlap**
+
+---
+ID: aae77880-bc5a-4aa0-9e1a-fc37433225c4
+Question: Chunk overlap
+Category: Definitions
+Tags: 
+Answer:
+  Chunk overlap is the amount of content repeated between consecutive chunks to preserve contextual continuity and reduce information loss at chunk boundaries.
+
+---
+ID: e19f0019-5b84-43f3-b2e7-7ccdfee87305
+Question: Chunk size
+Category: Definitions
+Tags: 
+Answer:
+  Chunk size is the amount of content contained within a chunk, typically measured in tokens, characters or words.
+  It influences retrieval precision, contextual completeness and computational cost.
+
+---
+ID: 7d5fccf5-4851-418a-917a-e9488aaa29d0
+Question: Late chunking
+Category: Definitions
+Tags: 
+Answer:
+  Late chunking processes a longer document sequence through a long-context embedding model before pooling token-level representations into individual chunk embeddings.
+
+  This allows each chunk embedding to retain information from its surrounding document context.
+
+---
+ID: 294dcefa-4fbe-48c2-9887-2752afb6e5f8
+Question: Parent-child chunking
+Category: Definitions
+Tags: 
+Answer:
+  Parent-child chunking maintains smaller child chunks for precise retrieval and larger parent chunks for providing sufficient context to the LLM during answer generation.
+
+  It is also known as **Small-to-Big Retrieval**.
+
+---
+ID: 2da14ddd-27b5-49e3-9202-b476d0b4f522
+Question: Structure-aware chunking
+Category: Definitions
+Tags: 
+Answer:
+  Structure-aware chunking divides documents based on their logical structure, such as headings, sections, paragraphs, tables, functions and code blocks, while preserving their contextual relationships.
+
+---
+ID: ed688ba2-3b69-476e-99b7-65d27529da75
+Question: Semantic chunking
+Category: Definitions
+Tags: 
+Answer:
+  Semantic chunking divides documents based on their semantic meaning. It typically uses embeddings and similarity scores between consecutive sentences or sentence groups to identify topic changes and create meaningful chunks.
+
+---
+ID: 6fa78bbf-34bb-4ce0-a7eb-6aa1e12c8fb8
+Question: Recursive chunking
+Category: Definitions
+Tags: 
+Answer:
+  Recursive chunking splits documents using a hierarchy of separators, such as paragraphs, lines, words and characters, to preserve natural text boundaries while maintaining the configured chunk size.
+
+---
+ID: 16f0195e-e082-4fdf-8871-afc3bcea3382
+Question: Fixed-size chunking
+Category: Definitions
+Tags: 
+Answer:
+  Fixed-size chunking divides documents into chunks of a predefined number of tokens, characters or words, regardless of their semantic or structural boundaries.
+
+---
+ID: 1b2b089a-c8bb-437f-bdb8-0872f86b4ea2
+Question: Chunking
+Category: Definitions
+Tags: 
+Answer:
+  Chunking is the process of dividing large documents into smaller, meaningful segments before generating embeddings and indexing them for efficient retrieval in RAG.
+
+---
+ID: 33f9592c-1fce-469f-8b35-4d6ca9c97a0f
+Question: Which chunking strategy would you choose for a production RAG application?
+Category: Interview Questions
+Tags: 
+Answer:
+  It depends on the underlying documents and expected queries.
+  | **Document Type** | **Preferred Starting Strategy** |
+  |---|---|
+  | General text | Recursive |
+  | HTML and Markdown | Structure-aware + recursive |
+  | Research papers | Section-based + recursive |
+  | Source code | Function/class-based |
+  | Legal documents | Structure-aware + parent-child |
+  | FAQ documents | Question-answer pair chunking |
+  | Unstructured transcripts | Semantic |
+  | Financial tables | Table-aware chunking |
+  | Documents with contextual references | Late chunking or parent-child |
+
+  In production, a hybrid chunking strategy is often more suitable than applying one technique to every document.
+
+---
+ID: 68d68f5f-f6e6-4bb0-9c3d-1833844f4f7e
+Question: How would you evaluate your chunking strategy?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would prepare a representative dataset containing questions, expected answers and relevant source passages.
+  Then I would compare different chunking techniques, sizes and overlap configurations.
+  | **Metric** | **Purpose** |
+  |---|---|
+  | Recall@K | Whether relevant information is retrieved |
+  | Precision@K | How much retrieved information is relevant |
+  | MRR (Mean Reciprocal Rank) | How early the first relevant result appears |
+  | Answer correctness | Whether the generated answer is correct |
+  | Faithfulness | Whether the answer is supported by retrieved evidence |
+  | Token consumption | Amount of context consumed |
+  | Retrieval latency | Time taken to retrieve results |
+  | Indexing cost | Embedding and storage expenditure |
+
+---
+ID: 7eaff547-c797-4fea-8076-a3440f81c719
+Question: What is late chunking? How is it different from traditional chunking?
+Category: Interview Questions
+Tags: 
+Answer:
+  Late chunking is an embedding technique that preserves broader document context within individual chunk embeddings.
+
+  Traditional chunking splits the document before passing each chunk independently through the embedding model.
+
+  Late chunking first processes a longer document sequence through a long-context embedding model and then pools the contextualized token representations for each chunk separately.
+
+---
+ID: 18739b70-3ff0-4f49-a7b6-91a058066c50
+Question: Is semantic chunking always better than recursive chunking?
+Category: Interview Questions
+Tags: 
+Answer:
+  No. Semantic chunking adds computational overhead and does not guarantee better downstream retrieval performance.
+  Recursive chunking can be equally effective when documents already have well-defined paragraphs and sections.
+  Semantic chunking is particularly useful when:
+  -   Documents contain multiple topics.
+  -   Explicit structural boundaries are missing.
+  -   Fixed-size splitting frequently separates related information.
+  I would start with recursive or structure-aware chunking as a baseline and introduce semantic chunking only if evaluation demonstrates a measurable improvement.
+
+---
+ID: 418e67cb-d430-452d-8f83-b45a37473303
+Question: How does RecursiveCharacterTextSplitter work internally?
+Category: Interview Questions
+Tags: 
+Answer:
+  It uses an ordered list of separators to divide documents into progressively smaller units.
+  The splitter attempts to preserve paragraphs first, then lines, then words. If these boundaries cannot satisfy the chunk size constraint, it falls back to character-level splitting.
+
+  Smaller segments are merged into chunks while respecting the configured length and overlap settings.
+  One important interview point: **Recursive chunking is structure-sensitive, but it does not actually understand the semantic meaning of the text.**
+
+---
+ID: e228eab9-97df-4f68-9974-affacad00e1f
+Question: How do you determine the optimal chunk size?
+Category: Interview Questions
+Tags: 
+Answer:
+  There is no universally optimal chunk size. It depends on:
+  -   Document type and structure.
+  -   Nature of expected questions.
+  -   Embedding model's input limitations.
+  -   LLM context-window and token budget.
+  -   Amount of information required to answer a question.
+
+---
+ID: 08d6ad1a-5ffc-41d0-aff7-ba2817d94b57
+Question: Why do we need chunking in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Chunking is necessary because embedding models have input limitations, and retrieving entire documents is often inefficient.
+
+  Chunking helps to:
+  -   Improve retrieval precision by searching smaller information units.
+  -   Reduce irrelevant context passed to the LLM.
+  -   Stay within model context-window limitations.
+  -   Reduce inference token consumption.
+  -   Improve the relevance of embedding representations.
+      
+  Even when models support large context windows, chunking remains useful for efficient and targeted retrieval.

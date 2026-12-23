@@ -1,0 +1,268 @@
+Section: Agentic AI
+
+---
+ID: 2605b37b-f551-4d64-b279-6117443157d8
+Question: What is Chain-of-Thought (CoT), and why does it matter in Agentic AI?
+Category: Interview Questions
+Tags: 
+Answer:
+  CoT is a reasoning technique where the model breaks a problem into intermediate steps instead of jumping straight to a final answer. In agentic systems this matters because a wrong first step usually derails everything after it.
+
+  -   ****Improved accuracy:**** Fewer errors from skipping logical steps.
+  -   ****Complex task handling:**** Supports multi-step problems like planning or scheduling.
+  -   ****Transparency:**** Makes the agent's reasoning easier to inspect and debug.
+  -   ****Better tool use:**** Naturally maps each step to a specific tool call.
+
+  ****Example:**** For "plan a 2-day Paris trip under $500," CoT breaks the budget down into flights, hotel and sightseeing before producing a final plan, rather than guessing a total.
+
+---
+ID: b791ddeb-aa60-418a-a082-a795e8fb9b05
+Question: What is ReAct in Agentic AI?
+Category: Interview Questions
+Tags: 
+Answer:
+  ReAct (short for Reason + Act) is a framework in Agentic AI that enables an agent to combine reasoning with action. Instead of only thinking or only acting, the agent alternates between the two.
+
+  1.  ****Reasoning Step:**** The agent analyzes the task, forms a plan and decides what to do next.
+  2.  ****Action Step:**** It performs the chosen action using tools, APIs or other systems.
+  3.  ****Observation:**** The agent observes the outcome of its action and updates its understanding of the environment.
+  4.  ****Iteration:**** It repeats this cycle until the goal is achieved.
+
+---
+ID: 6f82a95e-bdf2-4f47-a9d9-a968e807ee99
+Question: What is task decomposition in Agentic AI?
+Category: Interview Questions
+Tags: 
+Answer:
+  Task decomposition is how an agent turns one large, vague goal into a sequence of smaller, executable steps without it, an agent would have no clear path from "goal" to "action."
+
+  -   ****Goal identification:**** Understand the main objective, e.g. "plan a business trip."
+  -   ****Breaking down the task:**** Split it into subtasks — booking flights, reserving a hotel, building an itinerary.
+  -   ****Assigning and executing subtasks:**** Hand each subtask to the right tool or agent.
+  -   ****Monitoring and recombining results:**** Track progress on each subtask and merge outputs into the final result.
+
+---
+ID: 59b25072-b9f9-4238-82d2-d68d237ad9d9
+Question: What is the difference between Single-agent vs multi-agent systems?
+Category: Interview Questions
+Tags: 
+Answer:
+  [Single-Agent](https://www.geeksforgeeks.org/artificial-intelligence/agents-artificial-intelligence/) and Multi-Agent Systems are architectures used in AI to accomplish tasks.
+
+  ****Single-Agent System****
+
+  -   A Single-Agent System consists of one AI agent responsible for performing the entire task.
+  -   The agent handles planning, reasoning, decision-making, and execution on its own.
+  -   It is simpler to design, deploy, and maintain.
+  -   It is suitable for tasks that do not require collaboration or parallel execution.
+  -   It may become a bottleneck when handling large or complex workflows.
+  -   ****Goal:**** Solve a task independently using a single intelligent agent.
+
+  ****Multi-Agent System****
+
+  -   A Multi-Agent System consists of multiple AI agents working together to achieve a common objective.
+  -   Each agent is assigned a specialized role or responsibility.
+  -   Agents communicate and coordinate with one another to complete complex tasks efficiently.
+  -   It supports parallel execution, making it more scalable and fault-tolerant.
+  -   It is commonly used in autonomous systems, enterprise workflows, robotics, and collaborative AI applications.
+  -   ****Goal:**** Solve complex problems through collaboration among multiple intelligent agents.
+
+---
+ID: 95d1a02b-bcc1-4f23-a9e1-e7b6d2d5b07f
+Question: What is the role of orchestration in AI agents and why is it important?
+Category: Interview Questions
+Tags: 
+Answer:
+  Orchestration in AI agents refers to the process of managing and coordinating multiple components such as planning, memory, reasoning and tools to work together smoothly toward a common goal. It acts like a control system that ensures the agent performs tasks in the right order and context. It can do:
+
+  -   ****Task Management:**** Orchestration decides which task to perform next and how to execute it.
+  -   ****Tool Coordination:**** It determines when and how to use specific tools or APIs effectively.
+  -   ****Memory Handling:**** Ensures the agent retrieves relevant information from memory at the right time.
+  -   ****Error Recovery:**** Helps the agent recover from failures or incorrect actions by re-planning intelligently.
+
+---
+ID: d05ea252-b127-4593-b672-3ba1a8c141bb
+Question: How would you approach building an AI agent?
+Category: Interview Questions
+Tags: 
+Answer:
+  To build an AI agent, the process generally involves several key steps:
+
+  1.  ****Define the Goal:**** Clearly identify what you want the agent to do like handle customer queries, automate workflows or perform research tasks.
+  2.  ****Design the Architecture:**** Decide on the main components such as the core language model, planning system, reasoning layer and decision-making logic.
+  3.  ****Add Memory:**** Implement both short-term and long-term memory so the agent can recall past interactions and adapt its behavior accordingly.
+  4.  ****Integrate Tools:**** Connect APIs and external tools that the agent can use to perform real actions like sending messages, fetching data or controlling software.
+  5.  ****Set Up Feedback and Learning:**** Allow the agent to evaluate its actions, learn from mistakes and continuously improve performance.
+  6.  ****Testing and Deployment:**** Test the agent in controlled environments before deploying it for real-world use to ensure reliability and safety.
+
+  This approach ensures the AI agent is not just intelligent but also capable of acting autonomously and improving over time.
+
+---
+ID: 3fab4f5c-f3cd-4409-8e82-6ed01a1b7d03
+Question: What are MCP and A2A protocols?
+Category: Interview Questions
+Tags: mcp
+Answer:
+  As agentic systems grew, the industry needed standard ways for agents to talk to tools and to each other.
+
+  -   [****MCP****](https://www.geeksforgeeks.org/artificial-intelligence/model-context-protocol-mcp/) ****(Model Context Protocol):**** An open standard letting a model connect to external tools/data through one common interface, instead of a custom integration per tool.
+  -   [****A2A****](https://www.geeksforgeeks.org/artificial-intelligence/agent2agent-a2a/) ****(Agent-to-Agent protocol):**** Lets independently built agents discover each other's capabilities and communicate on a shared task.
+
+---
+ID: 1675268f-9374-48e8-a683-ea4e96ced380
+Question: Common frameworks for building Agentic AI systems?
+Category: Interview Questions
+Tags: 
+Answer:
+  Frameworks provide ready-made building blocks for planning, memory and tool orchestration instead of writing an agent loop from scratch.
+
+  -   ****LangChain:**** Chains reasoning steps, integrates tools.
+  -   ****LlamaIndex:**** Connects models to structured/unstructured data.
+  -   ****CrewAI / AutoGen:**** Multi-agent collaboration.
+  -   ****ReAct:**** A prompting pattern that interleaves reasoning with action, not a full framework.
+
+---
+ID: f6f0d7a4-9aba-44b8-bfb9-06a42cd1e162
+Question: What are tools in the context of Agentic AI?
+Category: Interview Questions
+Tags: 
+Answer:
+  In Agentic AI, tools refer to external functions, APIs or software utilities that an AI agent can call to perform actions beyond simple text generation. They allow the agent to interact with the real world, execute commands, retrieve live data and complete complex workflows.
+
+  -   Searching the web for current information.
+  -   Querying a database to fetch or update records.
+  -   Running code for analysis.
+  -   Sending an email or calendar invite.
+
+---
+ID: 1f907c90-00ae-400d-a05f-f47e9bd9c9d3
+Question: Why is memory critical for the performance of AI agents?
+Category: Interview Questions
+Tags: 
+Answer:
+  Memory gives an agent context, continuity and the ability to learn — without it, every query is treated as a brand-new conversation.
+
+  -   ****Short-term memory:**** Context within one conversation/task.
+  -   ****Long-term memory:**** Persistent knowledge, often in a vector database.
+  -   ****Working memory:**** Supports reasoning during a multi-step task.
+
+  ****Example:**** An assistant with memory recalls you prefer meetings after 2 PM and applies that automatically next time.
+
+---
+ID: bf73dd09-45e1-4e7f-bfc5-bbd486959f77
+Question: What are the primary components of AI agents?
+Category: Interview Questions
+Tags: 
+Answer:
+  An AI agent generally consists of five main components:
+
+  1.  ****Memory:**** It helps the agent recall past actions, user preferences and context.
+  2.  ****Reasoning Engine:**** This part decides what the agent should do next based on logic or goals.
+  3.  ****Tool Use:**** Agents use APIs, databases or other services to perform specific actions.
+  4.  ****Communication Layer:**** Enables interaction with users and other systems.
+  5.  ****Environment Interface:**** Allows agents to perceive and modify their surroundings.
+
+---
+ID: cf7eeae5-3ddd-4e7c-bf8f-8bea76b5855e
+Question: What are the different types of AI agents?
+Category: Interview Questions
+Tags: 
+Answer:
+  Classified by how much reasoning and memory they use:
+
+  -   ****Simple reflex agents:**** Act on current input only, using fixed rules, no memory.
+  -   ****Model-based reflex agents:**** Keep an internal world model to handle partial information.
+  -   ****Goal-based agents:**** Choose actions that move toward a specific goal.
+  -   ****Utility-based agents:**** Pick the action that maximizes a "utility" score among valid options.
+  -   ****Learning agents:**** Improve over time from feedback.
+
+---
+ID: 4eaeba72-535a-4d65-bd84-5f180e3d904c
+Question: What's the difference between Agentic AI vs Generative AI ?
+Category: Interview Questions
+Tags: 
+Answer:
+  [Generative AI](https://www.geeksforgeeks.org/artificial-intelligence/what-is-generative-ai/) creates content from a prompt. Agentic AI achieves goals by reasoning, planning and acting, often using a generative model as its "brain."
+
+  ****Generative AI****
+
+  -   Generative AI is designed to create new content such as text, images, audio, videos, and code.
+  -   It generates responses based on patterns learned from large training datasets.
+  -   It typically responds to user prompts without independently planning multiple actions.
+  -   It is widely used for content generation, summarization, translation, image generation, and code generation.
+  -   Examples include ChatGPT for text generation and image generation models like DALL·E.
+  -   ****Goal:**** Generate high-quality and contextually relevant content.
+
+  ****Agentic AI****
+
+  -   Agentic AI is designed to autonomously plan, reason, and perform multi-step tasks to achieve a goal.
+  -   It can make decisions, use tools, interact with external systems, and adapt its actions based on feedback.
+  -   It breaks complex problems into smaller tasks and executes them sequentially.
+  -   It often integrates LLMs with tools, APIs, databases, memory, and planning mechanisms.
+  -   It is widely used for AI assistants, workflow automation, software development agents, and research assistants.
+  -   ****Goal:**** Complete tasks autonomously by reasoning, planning, and taking actions.
+
+---
+ID: 982c7485-335f-49a0-a2fa-d022e44c2605
+Question: What's the difference between AI Agent vs Agentic AI ?
+Category: Interview Questions
+Tags: 
+Answer:
+  AI Agent and Agentic AI are closely related but not the same. An AI agent is a building block; Agentic AI is the overall system architecture.
+
+  ****AI Agent****
+
+  -   An AI Agent is a software entity that performs specific tasks on behalf of a user or system.
+  -   It perceives its environment, processes information, and takes actions to achieve a defined objective.
+  -   It can use tools, APIs, databases, or other software to complete tasks.
+  -   It is usually designed for a particular domain or workflow.
+  -   Multiple AI agents can work together to solve complex problems.
+  -   ****Goal:**** Complete a specific task or objective autonomously.
+
+  ****Agentic AI****
+
+  -   Agentic AI is a broader AI paradigm that emphasizes autonomous reasoning, planning, and decision-making.
+  -   It enables AI systems to break complex goals into smaller tasks, adapt to changing conditions, and execute multi-step workflows.
+  -   It often consists of one or more AI agents working together with memory, planning, and tool usage.
+  -   It can continuously evaluate progress and modify its actions based on feedback.
+  -   It is used to build highly autonomous systems capable of achieving complex goals.
+  -   ****Goal:**** Build AI systems that can independently reason, plan, and accomplish complex objectives.
+
+---
+ID: 55eb331f-13ae-4d2b-9690-2c413da39d31
+Question: How does Agentic AI differ from traditional AI?
+Category: Interview Questions
+Tags: 
+Answer:
+  [Traditional AI](https://www.geeksforgeeks.org/blogs/difference-between-generative-ai-and-traditional-ai/) reacts to input or follows fixed rules. Agentic AI adds planning, reasoning, tool use and memory, so it can take initiative and complete multi-step tasks unsupervised.
+
+  ****Traditional AI****
+
+  -   Traditional AI is designed to perform specific tasks such as prediction, classification, recommendation, or automation.
+  -   It follows predefined rules or learned patterns to generate outputs.
+  -   It typically responds to a single input without independently planning future actions.
+  -   It requires user intervention for each new task or decision.
+  -   It is commonly used in spam detection, recommendation systems, fraud detection, and image classification.
+  -   ****Goal:**** Solve a specific problem or automate a well-defined task.
+
+  ****Agentic AI****
+
+  -   Agentic AI is designed to autonomously plan, reason, and execute multi-step tasks.
+  -   It can break complex goals into smaller tasks and decide the sequence of actions needed.
+  -   It interacts with external tools, APIs, databases, and software systems to complete tasks.
+  -   It adapts its actions based on intermediate results and feedback.
+  -   It requires minimal user intervention after the goal is specified.
+  -   ****Goal:**** Achieve a user-defined objective by reasoning, planning, and taking actions autonomously.
+
+---
+ID: 298d88a8-b2f3-4d5d-bc4a-b03dce8e13f2
+Question: What problem does Agentic AI solve that a regular LLM can't?
+Category: Interview Questions
+Tags: 
+Answer:
+  A plain [LLM](https://www.geeksforgeeks.org/artificial-intelligence/large-language-model-llm/) call is stateless and single-shot you give it a prompt, it gives you text back, and it has no way to check whether that text actually solved your problem.
+
+  -   It can't look anything up, take an action, or try again if it's wrong.
+  -   [Agentic AI](https://www.geeksforgeeks.org/artificial-intelligence/agentic-ai/) solves this by wrapping the model in a loop: the system can call tools, observe results, and keep iterating until the actual goal not just a plausible-sounding answer is achieved.
+
+  ****Example:**** Ask an LLM "what's the cheapest flight to Delhi tomorrow" and it will guess based on training data or say it can't know. An agentic system will call a live flights API, compare real prices and give you an answer that's actually correct today.

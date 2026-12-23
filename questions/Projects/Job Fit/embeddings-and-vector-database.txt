@@ -1,0 +1,95 @@
+Section: Embeddings and vector database
+
+---
+ID: c85b8cfb-c10e-431b-bcbb-2fa5dee5cc80
+Question: Why did you choose BGE-M3 instead of OpenAI embeddings?
+Category: Interview Questions
+Tags: 
+Answer:
+  BGE-M3 supports local execution, multilingual retrieval and 1024-dimensional dense embeddings.
+
+  It reduces external API dependency and allows candidate information to be processed locally. However, choosing the best embedding model should ultimately depend on retrieval evaluation rather than model capabilities alone.
+
+---
+ID: cfa9ced0-dfbd-42e0-ab7b-7696b4fa5bbe
+Question: What embedding configurations are used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Parameter** | **Configuration** |
+  |---|---|
+  | Model | BAAI/bge-m3 |
+  | Embedding dimensions | 1024 |
+  | Device | CPU |
+  | Batch size | 8 |
+  | Normalize embeddings | True |
+  | Framework | HuggingFaceEmbeddings |
+
+  Embedding normalization scales vectors to unit length. For normalized vectors, the dot product is equivalent to cosine similarity.
+
+  The same embedding model is used for both job descriptions and retrieval queries so that their representations belong to the same vector space.
+
+---
+ID: dbdee870-b2c1-4163-8b43-01797afcf092
+Question: What is cosine similarity?
+Category: Interview Questions
+Tags: 
+Answer:
+  Cosine similarity measures the similarity between two vectors based on the angle between them rather than their magnitude.
+  \[
+  \operatorname{cosine}(A,B)=
+  \frac{A\cdot B}{\|A\|\|B\|}
+  \]
+
+  Cosine similarity ranges from −1 to 1, where 1 indicates vectors pointing in the same direction.
+  JobFit uses cosine-based vector comparison to retrieve relevant job postings.
+  However, a high similarity score indicates semantic relevance, not necessarily candidate eligibility
+
+---
+ID: 09d3ce84-38b6-4313-ac35-a25c815a1f7a
+Question: What is Qdrant, and why is it used in this project?
+Category: Interview Questions
+Tags: 
+Answer:
+  Qdrant is a vector database designed to store, index and retrieve high-dimensional vector embeddings using similarity search.
+
+  In JobFit, Qdrant stores the job embeddings along with the associated job content and metadata.
+
+  When a candidate query is received, Qdrant returns semantically similar job postings.
+
+  The project uses a persistent local Qdrant collection:
+  Collection: jobfit_jobs
+  Storage: artifacts/qdrant
+  Distance metric: Cosine
+
+  It also generates stable point identifiers from job IDs and removes records for jobs no longer present in the catalog.
+
+  This prevents unnecessary duplicates and helps maintain index consistency.
+
+---
+ID: e4197076-714b-4b3b-8df2-dbae2e19ca8a
+Question: What is BGE-M3, and why is it used?
+Category: Interview Questions
+Tags: 
+Answer:
+  **BGE-M3 — BAAI General Embedding Multi-Functionality, Multi-Linguality and Multi-Granularity model.**
+
+  It is an embedding model capable of supporting multilingual text, long input sequences and multiple retrieval representations.
+
+  Its major capabilities include dense embeddings, sparse representations and multi-vector representations.
+
+  JobFit specifically uses BGE-M3 for **dense retrieval**, while BM25 separately handles keyword-based retrieval.
+
+  The model can run locally, avoiding dependence on paid external embedding APIs.
+
+---
+ID: 88324491-82b9-48f9-a05b-d90eeb9d752e
+Question: What are embeddings, and how are they used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  Embeddings are numerical vector representations of text that capture semantic information.
+
+  JobFit generates embeddings for job descriptions during indexing and generates an embedding for the resume-derived query during retrieval.
+
+  The query embedding is compared against indexed job embeddings to identify semantically relevant jobs.

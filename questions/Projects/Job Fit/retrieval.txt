@@ -1,0 +1,130 @@
+Section: Retrieval
+
+---
+ID: 33bb1f60-884d-427b-88be-64fc2b44cdbd
+Question: Why use RRF instead of directly adding BM25 and cosine similarity scores?
+Category: Interview Questions
+Tags: 
+Answer:
+  BM25 and cosine similarity produce scores on different scales.
+  Directly adding these scores would allow BM25 to dominate the result because of its numerical scale.
+
+  RRF avoids this problem by combining ranks instead of raw scores, without requiring score normalization.
+
+  Another alternative is weighted score fusion after appropriate normalization, but it requires additional calibration.
+
+---
+ID: 3661cc3d-ffde-46fa-a24c-fe4d1badeac5
+Question: What is Reciprocal Rank Fusion (RRF)?
+Category: Interview Questions
+Tags: 
+Answer:
+  Reciprocal Rank Fusion is a ranking fusion algorithm that combines results from multiple retrieval systems based on document ranks rather than raw relevance scores.
+  \[
+  RRF(d)=\sum_{i=1}^{n}\frac{1}{k+r_i(d)}
+  \]
+  Where:
+  - \(d\) is a document.
+  - \(r_i(d)\) is its rank in retrieval system \(i\).
+  - \(k\) is a ranking constant, set to 60 in JobFit.
+
+---
+ID: f40f5649-865f-48b1-ba92-5937bc564fdd
+Question: What is hybrid search, and why is it used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  Hybrid search combines sparse and dense retrieval to leverage the strengths of both approaches.
+  BM25 retrieves jobs based on exact skill matches, while dense retrieval identifies semantically relevant responsibilities and roles.
+
+  The two ranked result lists are combined using Reciprocal Rank Fusion.
+
+---
+ID: d8d7ccb0-b50b-416b-ac5c-95333f06ebce
+Question: What is the difference between sparse and dense retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Feature** | **Sparse Retrieval** | **Dense Retrieval** |
+  |---|---|---|
+  | Search mechanism | Keyword matching | Semantic similarity |
+  | Representation | Sparse term features | Dense vectors |
+  | Model in JobFit | BM25 | BGE-M3 |
+  | Exact technical terms | Strong | Sometimes less precise |
+  | Synonym understanding | Limited | Stronger |
+  | Semantic understanding | Limited | Yes |
+  | Computational cost | Generally lower | Generally higher |
+  | Embedding model required | No | Yes |
+
+  For a job recommendation system, both approaches are useful because technical skills require exact matching, while job responsibilities may require semantic understanding.
+
+---
+ID: f3b9c33a-611a-4e00-b87e-59089e86b6e8
+Question: What is dense retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  Dense retrieval is a semantic search technique that represents queries and documents as fixed-dimensional, dense numerical vectors using embedding models.
+
+  Documents are ranked based on vector similarity rather than exact keyword matching.
+  Dense retrieval can identify semantic relationships even when exact terms are different.
+  JobFit implements dense retrieval using BGE-M3 and Qdrant.
+
+---
+ID: 2b6d2cde-c7c1-4b3b-a6e5-c91d02aeedfd
+Question: How is BM25 implemented in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit uses the `BM25Okapi` implementation from the `rank_bm25` library.
+
+  The system loads job descriptions, tokenizes the corpus and query, calculates relevance scores, applies preference filtering and returns the top-ranked jobs.
+
+  The tokenizer is specifically designed to preserve technical terms such as:
+  C++
+  C#
+  .NET
+  CI/CD
+  Node.js
+
+  This is important because naive tokenization can corrupt programming language and framework names.
+  The implementation also excludes jobs that do not share any query terms.
+
+---
+ID: 45e0521e-634f-4ef1-9cc4-0d47043c92da
+Question: What is BM25, and how does it work?
+Category: Interview Questions
+Tags: 
+Answer:
+  **BM25 — Best Matching 25** is a ranking algorithm that scores documents based on their relevance to query terms.
+  It considers three major factors:
+  - Term Frequency (TF): How frequently a query term appears in a document, with diminishing returns for repeated occurrences.
+  - Inverse Document Frequency (IDF): How rare or informative a term is across the document collection.
+  - Document length normalization: Adjusts scores to avoid unfairly favoring longer documents.
+  \[
+  BM25(D,Q)=\sum_{t\in Q}IDF(t)
+  \frac{f(t,D)(k_1+1)}
+  {f(t,D)+k_1(1-b+b\frac{|D|}{avgdl})}
+  \]
+
+  Important parameters:
+  | **Parameter** | **Meaning** |
+  |---|---|
+  | \(k_1\) | Controls term-frequency saturation |
+  | \(b\) | Controls document length normalization |
+  | \(f(t,D)\) | Frequency of term in the document |
+  | \(avgdl\) | Average document length |
+
+---
+ID: 1aef8d8b-b0af-4913-8484-7dbf85849f78
+Question: What is sparse retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  Sparse retrieval is a keyword-based information retrieval technique that represents documents using terms or features, most of which have zero values for any particular document.
+
+  It primarily identifies documents containing relevant query terms.
+
+  JobFit uses **BM25** for sparse retrieval.
+
+  Sparse retrieval is particularly effective for technical terms such as `Python`, `C++`, `LangChain`, `Kubernetes` and `PyTorch`.

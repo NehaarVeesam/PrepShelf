@@ -1,0 +1,120 @@
+Section: Overview & Architecture
+
+---
+ID: 94a36fa7-d72f-4a52-9993-acf884960dc8
+Question: Why did you use RAG instead of directly passing the resume and job descriptions to an LLM?
+Category: Interview Questions
+Tags: 
+Answer:
+  Passing all 250 job descriptions to an LLM would consume unnecessary tokens, increase latency and cost, and potentially introduce irrelevant context.
+
+  RAG retrieves only the most relevant job descriptions before further processing.
+
+  It also allows the job catalog to be updated independently without retraining or fine-tuning the LLM.
+
+  However, JobFit goes beyond conventional RAG by using deterministic rules for eligibility and skill matching rather than relying entirely on the LLM's judgment.
+
+---
+ID: e65f0f16-ff0e-488f-8dd6-ee06fe880e72
+Question: What technologies are used in this project?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Component** | **Technology** |
+  |---|---|
+  | Programming language | Python 3.11 |
+  | AI framework | LangChain |
+  | PDF parsing | PyMuPDF |
+  | Sparse retrieval | BM25 / rank-bm25 |
+  | Embedding model | BGE-M3 |
+  | Vector database | Qdrant |
+  | Hybrid retrieval | Reciprocal Rank Fusion |
+  | Reranking | BGE cross-encoder |
+  | LLM | Qwen 2.5 3B |
+  | Local LLM serving | Ollama |
+  | Backend API | FastAPI |
+  | Data validation | Pydantic |
+  | Evaluation | Custom evaluation pipeline |
+
+---
+ID: d00f2f48-af37-48c0-bf4f-e84f1bee872a
+Question: Explain the end-to-end architecture of the project.
+Category: Interview Questions
+Tags: 
+Answer:
+  ```
+  OFFLINE: JOB KNOWLEDGE BASE
+            |
+            v
+      Job Catalog
+   (250 Synthetic Jobs)
+            |
+            v
+   Dataset Preparation
+  (Validate Jobs, Skills,
+   Supporting Evidence)
+            |
+            v
+    Index Generation
+  (BM25 + BGE-M3)
+            |
+            v
+        Storage
+  (Prepared Catalog +
+   Qdrant Vector Index)
+
+
+  ONLINE: RESUME MATCHING
+            |
+            v
+     Candidate Resume
+   (PDF via CLI/FastAPI)
+            |
+            v
+     Resume Parsing
+  (Text + Candidate Profile)
+            |
+            v
+     +------------------+
+     |                  |
+     v                  v
+  Sparse Retrieval   Dense Retrieval
+  (BM25 Search)      (BGE-M3 + Qdrant)
+     |                  |
+     +--------+---------+
+              |
+              v
+      Hybrid Retrieval
+           (RRF)
+              |
+              v
+     Optional Reranking
+    (BGE Cross-Encoder)
+              |
+              v
+   Eligibility & Skill Matching
+    (Deterministic Rules)
+              |
+              v
+   Explanation Generation
+   (Evidence + Qwen LLM)
+              |
+              v
+    Final Recommendations
+   (Suitable Jobs + Skill Gaps
+    + Evidence-Grounded Explanations)
+  ```
+
+---
+ID: d901d017-4547-4dda-a593-9569c20de303
+Question: Explain the JobFit project.
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit is an AI-powered job recommendation and skill-gap analysis system that matches a candidate's resume against a catalog of 250 synthetic AI/ML and software engineering job postings.
+
+  It extracts candidate skills and supporting evidence from a PDF resume, retrieves relevant jobs using keyword-based and semantic search, and evaluates the candidate against job-specific eligibility and skill requirements.
+
+  It also supports cross-encoder reranking and an optional local LLM to provide evidence-grounded explanations.
+
+  The application is exposed through a CLI and FastAPI.

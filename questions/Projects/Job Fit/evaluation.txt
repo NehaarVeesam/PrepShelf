@@ -1,0 +1,156 @@
+Section: Evaluation
+
+---
+ID: 95a4e8a5-c49a-46db-af09-30c0a4d48d3e
+Question: Why did BM25 outperform hybrid and dense retrieval in this project?
+Category: Interview Questions
+Tags: 
+Answer:
+  BM25 achieved an nDCG@5 of 0.959, outperforming all other evaluated configurations on that metric.
+
+  Possible explanations include the synthetic catalog's consistent skill terminology, the keyword-oriented retrieval query construction and the importance of exact technical skill matches in job recommendations.
+
+  Dense retrieval may identify jobs that are conceptually related but do not satisfy specific skill requirements.
+
+  However, dense retrieval achieved higher strict recommendation precision in this particular experiment, demonstrating that retrieval methods can perform differently across metrics.
+
+  The correct conclusion is not that BM25 is universally better than hybrid search.
+
+  **The retrieval strategy should be selected based on empirical evaluation, not architectural complexity.**
+
+  The small synthetic evaluation dataset also limits how broadly these results can be generalized.
+
+---
+ID: 916ba038-c123-491d-bd13-e4a7a34035b7
+Question: What improvements were achieved through reranking?
+Category: Interview Questions
+Tags: 
+Answer:
+  Hybrid retrieval — nDCG@5
+
+  Without reranking
+
+  # **0.894**
+
+  With reranking
+
+  # **0.934**
+
+  # **+4.47%**
+
+  Relative improvement in ranking quality
+
+  Reranking improved hybrid retrieval's nDCG@5 from 0.894 to 0.934.
+
+  However, both configurations retrieved the same seven known suitable resume–job pairs.
+
+  This demonstrates that reranking improved the order of retrieved jobs rather than the number of relevant candidates retrieved.
+
+---
+ID: b1e9e37a-42cc-4f3f-89e9-311f766a6319
+Question: What is nDCG, and why is it important for JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  **nDCG — Normalized Discounted Cumulative Gain.**
+
+  It evaluates ranking quality by considering both the relevance of retrieved documents and their positions in the ranked list.
+
+  Highly relevant documents appearing earlier receive greater importance.
+
+  Both rankings contain exactly the same jobs, but Ranking A places the most relevant jobs first.
+
+  The formula is:
+  \[
+  DCG@K=\sum_{i=1}^{K}\frac{2^{rel_i}-1}{\log_2(i+1)}
+  \]
+
+  \[
+  nDCG@K=\frac{DCG@K}{IDCG@K}
+  \]
+
+  IDCG represents the DCG of an ideal ranking.
+
+  nDCG is especially suitable for job recommendations because relevance is often graded rather than simply relevant or irrelevant.
+
+---
+ID: 2dc6fe05-294f-412c-bbea-6fa02a371b2d
+Question: What is MRR?
+Category: Interview Questions
+Tags: 
+Answer:
+  MRR — Mean Reciprocal Rank.
+
+  MRR measures how early the first relevant result appears across a set of queries.
+  \[
+  MRR=\frac1N\sum_{i=1}^{N}\frac1{rank_i}
+  \]
+
+  If the first relevant result appears at rank 1, the reciprocal rank is 1. If it appears at rank 4, the reciprocal rank is 0.25.
+
+  MRR is particularly useful when retrieving one correct answer or document is sufficient.
+
+---
+ID: 71b4276b-1d28-48d5-a179-be8760f36436
+Question: What is Recall@K?
+Category: Interview Questions
+Tags: 
+Answer:
+  Recall@K measures the proportion of all relevant documents that are successfully retrieved within the top K results.
+  \[
+  Recall@K=
+  \frac{Relevant\ Documents\ Retrieved\ in\ Top\ K}
+  {Total\ Relevant\ Documents}
+  \]
+
+  If there are ten relevant jobs in the catalog and the system retrieves four of them within its top five results:
+  \[
+  Recall@5=\frac4{10}=40\%
+  \]
+
+  In JobFit, the reported 7/7 result refers to known fully suitable pairs in the evaluated ground truth, not necessarily every suitable job in the entire catalog.
+
+---
+ID: aae6444a-a1d0-4187-a4ca-f89d1c7815ca
+Question: What is Precision@K?
+Category: Interview Questions
+Tags: 
+Answer:
+  Precision@K measures the proportion of the top K retrieved results that are relevant.
+  \[
+  Precision@K=
+  \frac{Relevant\ Documents\ in\ Top\ K}{K}
+  \]
+
+  Example: If three of the top five retrieved jobs are relevant:
+  \[
+  Precision@5=\frac35=60\%
+  \]
+  It measures how much irrelevant information is present in the retrieved results.
+
+---
+ID: c58281cf-f7b4-4b69-983c-73dbab1ba113
+Question: How did you evaluate JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  The repository evaluates four retrieval configurations using six synthetic resumes against the job catalog.
+
+  Each configuration produces a ranked shortlist, and the retrieved resume–job pairs are evaluated against shared ground-truth judgments.
+
+  The main evaluation dimensions are ranking quality, suitable-job retrieval, final recommendation precision and citation errors.
+
+  **Reported nDCG@5 results**
+  BM25 - 0.959
+  Dense - 0.683
+  Hybrid - 0.894
+  Hybrid + Reranker - 0.934
+
+  | **Retrieval Strategy** | **nDCG@5** | **Known Suitable Jobs Retrieved** | **Strict Recommendation Precision** |
+  |---|---:|---:|---:|
+  | BM25 | 0.959 | 7/7 | 53.8% (7/13) |
+  | Dense | 0.683 | 6/7 | 85.7% (6/7) |
+  | Hybrid | 0.894 | 7/7 | 63.6% (7/11) |
+  | Hybrid + Reranker | 0.934 | 7/7 | 63.6% (7/11) |
+
+  All four configurations reported zero citation errors in this evaluation.

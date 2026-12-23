@@ -1,0 +1,163 @@
+Section: ChromaDB
+
+---
+ID: 0fae3b2d-eb36-49ac-b3e1-e703302e6de7
+Question: How do you monitor ChromaDB in production?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would monitor operational metrics and retrieval quality metrics separately.
+  | Operational Metrics | Retrieval Metrics |
+  |---|---|
+  | p50 and p95 query latency | Precision@K |
+  | Memory consumption | Recall@K |
+  | CPU utilization | MRR |
+  | Index size | NDCG |
+  | Ingestion throughput | Empty retrieval rate |
+  | Error rate | ANN recall |
+  | Disk utilization | End-to-end answer correctness |
+
+---
+ID: c1d56e9b-031c-4d2c-8bf7-a42a06388f06
+Question: What is MMR, and why is it useful in vector retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  MMR stands for Maximal Marginal Relevance.
+
+  It selects documents by considering both relevance to the query and diversity among already selected results.
+  MMR is useful in RAG when multiple chunks overlap or contain repetitive information.
+
+---
+ID: fb1c20f6-f038-4b25-a7c9-48aaaf2b289d
+Question: ChromaDB returns documents, but they are irrelevant. How do you debug it?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would inspect the actual retrieved documents, distances, metadata and original query.
+
+  Possible causes include incompatible embedding models, poor chunking, semantic drift, incorrect filters, inappropriate distance metrics and insufficient ANN search effort.
+
+  I would compare exact vector search against indexed retrieval to determine whether the issue originates from the embeddings or the approximate index.
+
+---
+ID: bfd83ec1-03ae-4018-b987-2a3d0b4edd22
+Question: How do you prevent duplicate documents in ChromaDB?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would generate deterministic IDs based on the source docuThis helps make ingestion idempotent.
+
+  Content hashing can additionally detect identical chunks. During document updates, obsolete chunks should also be removed.
+
+  Chroma enforces record identity through IDs, but identical text with different IDs can still be stored.ment ID and chunk identifier.
+
+---
+ID: ad9544dc-bd00-499a-937e-916751b58832
+Question: What similarity metrics does ChromaDB support?
+Category: Interview Questions
+Tags: 
+Answer:
+  Chroma's HNSW index supports squared Euclidean distance, cosine distance and inner product distance.
+
+  Cosine distance compares vector directions, Euclidean distance compares geometric distance, and inner product considers vector alignment and magnitude.
+
+  The metric should be compatible with the embedding model.
+
+---
+ID: 34f476ea-96da-4f53-9b17-5f763a3dc638
+Question: What is the difference between ef_search, ef_construction and M?
+Category: Interview Questions
+Tags: 
+Answer:
+  | Parameter | Stage | Purpose |
+  |---|---|---|
+  | ef_search | Query time | Controls search exploration |
+  | ef_construction | Index construction | Controls candidate exploration when building the graph |
+  | M (max_neighbors) | Index construction | Controls graph connectivity |
+
+---
+ID: b91fa0a4-b173-4e24-bb1f-5619efadd137
+Question: Why is HNSW preferred over brute-force search?
+Category: Interview Questions
+Tags: 
+Answer:
+  Brute-force search compares the query against every vector, making it expensive as the dataset grows.
+
+  HNSW explores selected graph paths instead of examining every vector.
+
+  This significantly reduces search latency for large datasets, although it does not guarantee finding every exact nearest neighbor.
+
+---
+ID: 4dca3ab3-ef30-4c4a-ae3e-142f87968d81
+Question: What indexing algorithm does ChromaDB use?
+Category: Interview Questions
+Tags: 
+Answer:
+  Single-node Chroma uses HNSW (Hierarchical Navigable Small World) for approximate nearest-neighbor search.
+
+  HNSW constructs a hierarchical graph of vectors and navigates through the graph to efficiently locate similar vectors.
+
+  Distributed and cloud Chroma can use different index architectures.
+
+---
+ID: e2fdff65-8310-4354-8cba-3ec2ec0c6bbf
+Question: What is the difference between get() and query()?
+Category: Interview Questions
+Tags: 
+Answer:
+  `get()` retrieves records directly using IDs or filters without similarity ranking.
+
+  `query()` performs nearest-neighbor search using query embeddings or text.
+
+
+  ```python
+  collection.get(ids=["doc1"])
+
+  collection.query(
+      query_texts=["Python programming"],
+      n_results=5
+  )
+  ```
+
+---
+ID: 65eeb006-c758-49a0-94bc-a6d17b5658e8
+Question: What is a collection in ChromaDB?
+Category: Interview Questions
+Tags: 
+Answer:
+  A collection is a logical container that groups related records containing embeddings, documents, IDs and metadata.
+
+  Collections allow us to organize data separately and configure retrieval settings appropriate to each dataset.
+
+---
+ID: f7c1d773-7732-4eae-8a7e-29755fe17c2e
+Question: Does ChromaDB generate embeddings automatically?
+Category: Interview Questions
+Tags: 
+Answer:
+  Yes. When documents are inserted without embeddings, Chroma can generate embeddings using the collection's configured embedding function.
+
+  Its standard default embedding model is `all-MiniLM-L6-v2`.
+
+  We can also configure a custom model or directly supply externally generated vectors.
+
+---
+ID: 2942695e-5836-4533-8713-8bba6e69a727
+Question: What is ChromaDB, and why is it used in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  ChromaDB is an open-source vector database that stores and indexes embeddings along with documents and metadata.
+
+  In RAG, it retrieves semantically relevant document chunks based on the user's query. These chunks are then supplied to the LLM to generate grounded answers.
+
+---
+ID: 09c830ee-0346-42d7-81e9-0ac0f9435eac
+Question: ChromaDB
+Category: Definitions
+Tags: 
+Answer:
+  ChromaDB is a database that provides capabilities for storing, indexing and searching high-dimensional vectors.
+
+  Unlike traditional database searches that primarily rely on exact values or keywords, vector search allows us to retrieve information based on its meaning.

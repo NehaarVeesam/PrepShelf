@@ -47,22 +47,30 @@
       <aside aria-label="Study library">
         <div class="sidebar-header">
           <h2 class="sidebar-heading">Library</h2>
-          <button class="secondary" id="add-topic" type="button" disabled>Add topic</button>
+          <div class="sidebar-tools">
+            <button class="secondary" id="add-folder" type="button" disabled>Add folder</button>
+            <button class="secondary" id="add-topic" type="button" disabled>Add topic</button>
+          </div>
         </div>
-        <nav id="sections" aria-label="Topics"></nav>
+        <nav id="sections" aria-label="Folders and topics"></nav>
       </aside>
       <section class="question-bank" aria-labelledby="section-title">
         <div class="section-heading">
           <div class="section-label">
             <h2 id="section-title">All entries</h2>
             <span id="result-count" role="status"></span>
+            <span class="topic-location" id="topic-location" hidden></span>
           </div>
           <button class="primary" id="add-question" type="button" disabled><span aria-hidden="true">+</span> Add entry</button>
         </div>
         <div class="topic-outline" id="topic-outline" hidden>
           <div class="outline-heading">
             <h3 id="subtopics-title">Subtopics</h3>
-            <button class="secondary" id="add-subtopic" type="button">Add subtopic</button>
+            <div class="question-tools">
+              <button class="secondary" id="edit-topic" type="button">Edit topic</button>
+              <button class="secondary" id="delete-topic" type="button">Delete topic</button>
+              <button class="secondary" id="add-subtopic" type="button">Add subtopic</button>
+            </div>
           </div>
           <div class="subtopic-filters" id="subtopic-filters" role="group" aria-labelledby="subtopics-title" hidden></div>
         </div>
@@ -70,25 +78,35 @@
         <div class="library-controls">
           <label class="search">
             <span class="search-icon" aria-hidden="true"></span>
-            <input id="search" type="search" placeholder="Search entries or tags" aria-label="Search entries or tags">
+            <input id="search" type="search" placeholder="Search topics or keywords" aria-label="Search topics or keywords">
           </label>
+          <select class="search-scope" id="search-scope" aria-label="Search scope">
+            <option value="library">Whole library</option>
+            <option value="current" disabled>Current view</option>
+          </select>
           <div class="question-tools">
             <button class="secondary" id="show-all" type="button" hidden>Show all</button>
             <button class="secondary" id="random-question" type="button" disabled>Random question</button>
           </div>
         </div>
+        <section class="search-locations" id="search-locations" aria-labelledby="search-locations-title" hidden>
+          <h3 id="search-locations-title">Folders and topics</h3>
+          <div class="location-list" id="location-list"></div>
+        </section>
         <div class="tag-filters" id="tag-filters" aria-label="Filter by tag" role="group"></div>
         <div id="questions" class="questions"><p class="empty">Loading library…</p></div>
       </section>
     </div>
   </main>
 
-  <dialog id="topic-editor" aria-labelledby="topic-editor-title">
+  <dialog id="topic-editor" aria-labelledby="topic-editor-title" aria-describedby="topic-confirmation">
     <form id="topic-form">
       <div class="dialog-heading">
         <h2 id="topic-editor-title">Add topic</h2>
       </div>
-      <label><span id="topic-name-label">Topic name</span><input name="topicName" required maxlength="50" autofocus></label>
+      <label id="topic-name-field"><span id="topic-name-label">Topic name</span><input name="topicName" required maxlength="50" autofocus></label>
+      <label id="topic-folder-field"><span id="topic-folder-label">Folder</span><select name="folder"></select></label>
+      <p id="topic-confirmation" hidden></p>
       <p class="error" id="topic-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="secondary" id="cancel-topic" type="button">Cancel</button>
@@ -104,6 +122,7 @@
         <button id="close-editor" class="icon-button" type="button" aria-label="Close editor">×</button>
       </div>
       <div class="question-details">
+        <label>Folder <select name="sectionFolder"></select></label>
         <label>Topic <input name="section" list="section-options" required maxlength="50" placeholder="Choose or type a topic"></label>
         <datalist id="section-options"></datalist>
         <label>Subtopic <input name="subtopic" list="subtopic-options" maxlength="50" placeholder="Optional"></label>
@@ -118,6 +137,7 @@
       <div class="answer-editor-heading">
         <label for="answer-input" id="entry-content-label">Answer</label>
         <div class="editor-tools">
+          <button class="secondary" id="add-code" type="button">Code block</button>
           <button class="secondary" id="attach-image" type="button">Attach image</button>
           <button class="secondary" id="toggle-preview" type="button" aria-controls="answer-preview" aria-expanded="false">Show preview</button>
         </div>
@@ -132,6 +152,26 @@
       <div class="dialog-actions">
         <button class="secondary" id="cancel-editor" type="button">Cancel</button>
         <button class="primary" id="save-question" type="submit">Save entry</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="code-editor" aria-labelledby="code-title">
+    <form id="code-form">
+      <div class="dialog-heading">
+        <h2 id="code-title">Insert a code or diagram block</h2>
+      </div>
+      <label>Format
+        <select name="format">
+          <option value="python">Python</option>
+          <option value="">Text diagram</option>
+        </select>
+      </label>
+      <label>Paste code or diagram
+        <textarea name="code" rows="9" required spellcheck="false" autocapitalize="off" autofocus></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancel-code" type="button">Cancel</button>
+        <button class="primary" type="submit">Insert block</button>
       </div>
     </form>
   </dialog>

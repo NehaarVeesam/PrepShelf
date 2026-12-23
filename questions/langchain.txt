@@ -1,6 +1,252 @@
 Section: LangChain
 
 ---
+ID: 606cbea3-1dd8-4843-82cb-93988c959e75
+Question: LCEL
+Category: Definitions
+Tags: 
+Answer:
+  LCEL is a declarative composition mechanism for building LangChain pipelines from Runnables.
+  It simplifies workflow construction and provides common execution capabilities such as synchronous execution, asynchronous execution, batching and streaming.
+
+---
+ID: bee410b8-7d37-42e4-9565-82fb50ceda4c
+Question: How does the pipe operator work?
+Category: Interview Questions
+Tags: 
+Answer:
+  The `|` operator connects two Runnables using Python operator overloading.
+  chain = prompt | model | parser
+  It creates a `RunnableSequence`, where the output of each component becomes the input of the next.
+
+  **Important:** Creating the chain does not execute it. Execution begins when you call methods such as `invoke()`, `batch()` or `stream()`.
+
+---
+ID: 274ddca1-6c2a-465a-b1a6-bd29ca3e165f
+Question: How would you handle failures in a Runnable?
+Category: Interview Questions
+Tags: 
+Answer:
+  LangChain provides methods such as `with_retry()` and `with_fallbacks()`.
+  reliable_model = model.with_retry(
+      stop_after_attempt=3
+  )
+
+  chain = prompt | reliable_model | parser
+  Fallback example:
+  reliable_model = primary_model.with_fallbacks([
+      secondary_model
+  ])
+
+---
+ID: 32fabca0-b621-4495-9f4e-a39a5d18fffe
+Question: How do you control concurrency in a Runnable?
+Category: Interview Questions
+Tags: 
+Answer:
+  We can use the `max_concurrency` runtime configuration.
+  results = chain.batch(
+      inputs,
+      config={"max_concurrency": 5}
+  )
+
+---
+ID: 3c00b266-840b-462e-be5d-9c8647b60471
+Question: How do Runnables help optimize latency?
+Category: Interview Questions
+Tags: 
+Answer:
+  Independent operations can be executed concurrently using `RunnableParallel` or asynchronous methods instead of executing them sequentially.
+
+---
+ID: 802435a1-6cb8-4b54-b2c1-1df16db64071
+Question: What is the difference between batch() and RunnableParallel?
+Category: Interview Questions
+Tags: 
+Answer:
+  | Aspect | batch() | RunnableParallel |
+  |---|---|---|
+  | Purpose | Processes multiple inputs | Executes multiple branches in parallel |
+  | Inputs | Multiple different inputs | Same input across multiple branches |
+  | Execution | Executes a Runnable for each input | Executes multiple components simultaneously |
+  | Output | Generally returns a list | Returns a dictionary |
+  | Example | Classify 100 resumes | BM25 and Vector Search |
+
+---
+ID: cbf2b31a-267c-4f72-b05e-ae98788c1eae
+Question: What is the difference between a Runnable and a Chain?
+Category: Interview Questions
+Tags: 
+Answer:
+  A Runnable is an executable abstraction, whereas a Chain is a composition of operations.
+
+  A single model can be a Runnable. Multiple Runnables can be connected to form a chain, which can itself behave as a Runnable.
+
+---
+ID: 6c6ab513-c197-4d55-a5c0-79f0587ac3f4
+Question: Runnable
+Category: Definitions
+Tags: 
+Answer:
+  A Runnable is a standardized executable component that supports common execution methods such as invoke, batch, stream and their asynchronous equivalents. Runnables can be composed to create complex application pipelines.
+
+  ## **Common Runnable methods**
+  | Method | Purpose |
+  |---|---|
+  | `invoke()` | Process a single input synchronously |
+  | `ainvoke()` | Process a single input asynchronously |
+  | `batch()` | Process multiple inputs |
+  | `abatch()` | Process multiple inputs asynchronously |
+  | `stream()` | Return output incrementally |
+  | `astream()` | Stream output asynchronously |
+  | `with_retry()` | Retry execution on specified failures |
+  | `with_fallbacks()` | Execute alternative components on failure |
+  | `with_config()` | Attach runtime configuration |
+  | `get_graph()` | Inspect the execution graph |
+
+---
+ID: ab9da85b-c421-4316-82fe-190b697c5fe8
+Question: Chain
+Category: Definitions
+Tags: 
+Answer:
+  A Chain is a combination of multiple operations connected together to perform a task.
+  The output of one operation becomes the input to the next operation.
+
+  Example - 
+  from langchain_core.prompts import ChatPromptTemplate
+  from langchain_core.output_parsers import StrOutputParser
+
+  prompt = ChatPromptTemplate.from_template(
+      "Summarize the following text: {text}"
+  )
+
+  chain = prompt | model | StrOutputParser()
+
+  result = chain.invoke({
+      "text": "RAG combines retrieval with text generation."
+  })
+
+  print(result)
+
+---
+ID: ac2bfa43-4d9e-43b9-9320-cf504bd084ca
+Question: How would you handle structured output failures in production?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would define strict schemas where appropriate, use native structured output if supported, catch validation errors, apply bounded retries and log invalid responses. If validation continues to fail, I would return a controlled error or use a suitable fallback instead of passing invalid data downstream.
+
+---
+ID: 23341d80-c9cf-4a30-9b7c-ab9ed008b7ad
+Question: What is the difference between with_structured_output() and an Output Parser?
+Category: Interview Questions
+Tags: 
+Answer:
+  Output Parser	                    with_structured_output()
+  Processes generated output	    Configures model output generation
+  Can rely on prompt instructions	    Can use native schemas or tool calling
+  Parsing occurs after generation	    Constraints may apply during generation
+  Works with text-based generation    Depends on model integration capabilities
+
+---
+ID: 7b00057a-edde-44f6-84c1-6b8103c162fd
+Question: Why do we need Output Parsers in LangChain?
+Category: Interview Questions
+Tags: 
+Answer:
+  LLM responses are not always in the format required by downstream applications. Output parsers convert responses into usable formats such as strings, lists, dictionaries and validated objects.
+
+  They make LLM integration with APIs, databases and business logic easier.
+
+---
+ID: 43da024d-fb05-4822-b180-b5d9c11a819c
+Question: What is MessagesPlaceholder?
+Category: Interview Questions
+Tags: 
+Answer:
+  MessagesPlaceholder dynamically inserts a list of messages into a ChatPromptTemplate.
+  It is particularly useful when adding previous conversation history.
+
+  from langchain_core.prompts import (
+      ChatPromptTemplate,
+      MessagesPlaceholder
+  )
+
+  prompt = ChatPromptTemplate.from_messages([
+      ("system", "You are a helpful AI assistant."),
+      MessagesPlaceholder("history"),
+      ("human", "{question}")
+  ])
+
+---
+ID: 35588d30-870b-4084-80b4-b25c9fb088a2
+Question: What is the difference between PromptTemplate and ChatPromptTemplate?
+Category: Interview Questions
+Tags: 
+Answer:
+  PromptTemplate constructs a text-based prompt.
+
+  ChatPromptTemplate constructs structured conversational messages with roles such as system, human and assistant.
+
+  ChatPromptTemplate is generally more suitable for modern chat models.
+
+---
+ID: 8b9e4a7e-5d1a-442b-a613-bee8312f1f2f
+Question: Why use PromptTemplate instead of Python f-strings?
+Category: Interview Questions
+Tags: 
+Answer:
+  Python f-strings can construct prompts, but LangChain PromptTemplates provide reusable prompt definitions, input variable management, composition and integration with models and execution pipelines.
+
+  For simple use cases, f-strings may still be sufficient.
+
+---
+ID: f2857a45-295d-42c3-9405-068e195efc06
+Question: How does LangChain support multiple LLM providers?
+Category: Interview Questions
+Tags: 
+Answer:
+  LangChain provides common interfaces for different model providers. Each provider implements those interfaces through its integration package.
+
+  This allows developers to use similar methods, such as `invoke()`, `stream()` and `batch()`, across different models.
+
+---
+ID: b26c27cd-9867-4568-aae9-b58c9a40ecc9
+Question: Explain the end-to-end architecture of a LangChain RAG application.
+Category: Interview Questions
+Tags: rag
+Answer:
+  A LangChain RAG application generally consists of two pipelines:
+
+  **Indexing pipeline:** Documents are loaded, preprocessed, divided into chunks, converted into embeddings and stored in a vector database.
+
+  **Retrieval pipeline:** When a user submits a question, the retriever fetches relevant documents. Those documents and the question are passed to a prompt template and then to the language model. The generated response can be parsed and validated before returning it to the user.
+
+---
+ID: c0f3c594-0b25-4c60-b884-d330fb141a5a
+Question: What is the difference between LangChain and LangChain Core?
+Category: Interview Questions
+Tags: 
+Answer:
+  LangChain Core provides foundational interfaces such as messages, prompts, models and Runnables.
+  LangChain builds higher-level application and agent development capabilities using these abstractions.
+
+---
+ID: ef642ae1-0448-4e4f-8402-5b7de21f8947
+Question: What are the disadvantages of LangChain?
+Category: Interview Questions
+Tags: 
+Answer:
+  -   Additional abstraction can make debugging difficult.
+  -   Frequent API changes can introduce compatibility issues.
+  -   Dependencies increase application complexity.
+      
+  -   Simple applications may not require an orchestration framework.
+      
+  -   Developers need to understand the underlying operations rather than blindly using abstractions.
+
+---
 ID: 3dd70c67-acc9-4d6e-9b94-ad35eefa7fdc
 Question: What types of applications can be built with LangChain?
 Category: Interview Questions

@@ -1,0 +1,183 @@
+Section: Reranking
+
+---
+ID: 8e8e59d1-4a81-4998-86c0-fe35ce7a9da5
+Question: Why use deterministic rules instead of an LLM for skill scoring?
+Category: Interview Questions
+Tags: 
+Answer:
+  Deterministic rules provide reproducibility, explainability, consistency and predictable behavior.
+
+  An LLM may assign different scores to the same resume across multiple requests, misinterpret requirements or hallucinate qualifications.
+
+  JobFit uses deterministic rules for recommendation decisions and reserves the LLM for tasks where language understanding and explanation selection are useful.
+
+  This is an important architectural principle:
+
+  **Use deterministic logic for decisions that can be explicitly defined. Use LLMs for tasks that require flexible language understanding.**
+
+---
+ID: d5c7cea2-811f-4e98-8ba4-d55c0606b196
+Question: How does JobFit decide whether to recommend or exclude a job?
+Category: Interview Questions
+Tags: 
+Answer:
+  The matching engine evaluates experience, education, hard constraints and required skill coverage.
+
+  The minimum required skill coverage is configured in the code as:
+  MIN_REQUIRED_COVERAGE = 60.0
+
+  A job is excluded when a requirement is explicitly unmet, a hard constraint requires unresolved confirmation, or required skill coverage falls below 60%.
+
+  Unknown education or experience can generate warnings rather than automatic rejection, depending on the assessment.
+
+  Jobs that pass the matching rules retain their incoming retrieval or reranking order.
+
+  The final result contains both recommendations and excluded jobs with their rejection reasons.
+
+---
+ID: ba8bcf11-730b-41eb-9ec1-f19f72f0ff78
+Question: How is skill coverage calculated?
+Category: Interview Questions
+Tags: 
+Answer:
+  JobFit separately calculates coverage for required and preferred skills.
+  \[
+  Skill\ Coverage =
+  \frac{Matched\ Skills}{Total\ Skills}\times100
+  \]
+  Each matched skill must have supporting evidence in the candidate's extracted profile.
+
+  Required and preferred skill coverage are maintained separately instead of combining everything into one arbitrary similarity score.
+
+---
+ID: de102b1e-69af-4900-ba3e-88f1569c618f
+Question: Why is semantic similarity insufficient for job recommendations?
+Category: Interview Questions
+Tags: 
+Answer:
+  Semantic relevance does not necessarily imply eligibility.
+  The job may receive a high similarity score because of matching technical skills, but the candidate does not meet the experience requirement.
+
+  JobFit therefore separates semantic retrieval from deterministic eligibility and skill assessment.
+
+  **Retrieval answers:** Is this job relevant?
+
+  **Matching answers:** Is this candidate suitable for this job?
+
+---
+ID: 205c1251-a3e9-4926-b80b-1c60ba26976a
+Question: Can reranking improve retrieval recall?
+Category: Interview Questions
+Tags: 
+Answer:
+  Not necessarily.
+
+  A reranker can only reorder documents that were already retrieved.
+
+  If a relevant job is absent from the initial shortlist, the reranker cannot recover it.
+
+  In the current JobFit implementation, reranking operates on the final `top_k` shortlist. Therefore, it improves ordering but does not change which jobs are included in that shortlist.
+
+  A possible improvement would be to retrieve a larger set, such as 20 candidates, rerank them and then select the best five. This could improve Recall@5 as well as ranking quality.
+
+---
+ID: 6af6d760-48df-40d6-8719-551a7f52ccda
+Question: Why not use a cross-encoder directly on all jobs?
+Category: Interview Questions
+Tags: 
+Answer:
+  A cross-encoder must process every query-document pair independently.
+
+  For 100,000 job postings, that would require 100,000 pairwise evaluations for every candidate query.
+
+  Instead, a two-stage architecture performs fast retrieval first and then applies the expensive cross-encoder only to a small shortlist.
+
+  This balances scalability, latency and ranking quality.
+
+---
+ID: 26adc477-e404-42d6-9f79-02cb7fc57ccc
+Question: Which reranking model is used in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Parameter** | **Configuration** |
+  |---|---|
+  | Model | BAAI/bge-reranker-v2-m3 |
+  | Architecture | Cross-encoder |
+  | Device | CPU |
+  | Maximum sequence length | 512 tokens |
+  | Batch size | 8 |
+  | Output | Raw relevance score |
+
+  The model receives the resume-derived query and each shortlisted job description as an input pair.
+
+  It calculates new relevance scores and sorts the shortlisted jobs accordingly.
+
+---
+ID: 61aaa0e8-878f-42cf-aa20-c6ed2c210b42
+Question: What is the difference between a bi-encoder and a cross-encoder?
+Category: Interview Questions
+Tags: 
+Answer:
+  ## 1. Bi-Encoder — Retrieval
+
+  ```
+  Query                  Document
+    |                       |
+    v                       v
+  Query Encoder        Document Encoder
+    |                       |
+    v                       v
+  Query Vector         Document Vector
+    |                       |
+    +-----------+-----------+
+                |
+                v
+        Cosine Similarity
+                |
+                v
+          Similarity Score
+  ```
+
+
+  ## 2. Cross-Encoder — Reranking
+
+  ```
+         Query + Document
+                |
+                v
+      Joint Transformer Encoder
+                |
+                v
+    Token-Level Interaction
+    Between Query and Document
+                |
+                v
+         Relevance Score
+  ```
+
+  | **Feature** | **Bi-Encoder** | **Cross-Encoder** |
+  |---|---|---|
+  | Input processing | Independently | Jointly |
+  | Output | Vector embeddings | Relevance score |
+  | Precomputed document embeddings | Possible | Not generally possible |
+  | Speed | Fast | Slower |
+  | Scalability | High | Limited |
+  | Fine-grained relevance | Lower | Generally higher |
+  | JobFit model | BGE-M3 | BGE reranker |
+  | Purpose | Initial retrieval | Reranking |
+
+  A bi-encoder allows document embeddings to be precomputed, making large-scale retrieval efficient.
+
+  A cross-encoder jointly processes the query and document, allowing more detailed interactions between their tokens.
+
+---
+ID: 2fa51beb-a883-430f-9c2e-29f8ee242593
+Question: What is reranking in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Reranking is a second-stage retrieval technique that re-evaluates initially retrieved documents using a more accurate relevance model and rearranges their order.
+
+  Initial retrieval focuses on speed and candidate discovery, whereas reranking focuses on relevance and ranking quality.

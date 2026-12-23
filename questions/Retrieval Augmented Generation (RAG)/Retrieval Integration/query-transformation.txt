@@ -1,0 +1,61 @@
+Section: Query Transformation
+
+---
+ID: 33a061c4-f249-40bd-8db2-6d6c4b14471a
+Question: How would you design query transformation for a production RAG application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would initially implement direct retrieval as a baseline. A lightweight query classifier would identify complex, ambiguous or conversational questions and selectively apply rewriting, expansion or decomposition.
+
+  For applications with multiple knowledge sources, I would introduce query routing and structured metadata extraction. I would preserve original query constraints, execute independent searches concurrently and measure retrieval quality, latency and cost before enabling additional techniques.
+
+---
+ID: 79f25292-a427-43ff-bd36-5c6d66dc8096
+Question: Why does HyDE work?
+Category: Interview Questions
+Tags: 
+Answer:
+  The original question may contain very little information. The hypothetical document introduces potentially relevant domain terminology, context and concepts, making its embedding more representative of the documents we want to retrieve.
+
+---
+ID: 4b18aed7-f7b0-46c9-bc5b-efdab8b99edb
+Question: What is step-back prompting in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Step-back prompting generates a more abstract question from the original query to retrieve foundational concepts. The retrieved background knowledge helps the LLM reason about and answer the specific question more effectively.
+
+  **Important:** It is generally beneficial to retain the original query alongside the step-back query because abstraction may remove important details.
+
+---
+ID: d4d86f00-8468-4a15-8419-73d1f23b8111
+Question: How would you handle a complex query requiring information from multiple documents?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use query decomposition to break the question into smaller sub-questions, retrieve relevant evidence for each and combine the evidence using an LLM. Independent sub-queries can run in parallel, while dependent queries require sequential multi-hop retrieval.
+
+---
+ID: 6cd134c1-7038-4548-8ead-8d37eea04562
+Question: Why use multi-query retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  A single query embedding may not capture every aspect or interpretation of a user's question. Multi-query retrieval generates alternative formulations, retrieves documents independently and combines the results to improve recall and context coverage.
+
+---
+ID: a1d74068-74e9-4873-883c-941ae1286a65
+Question: What is the difference between query rewriting and query expansion?
+Category: Interview Questions
+Tags: 
+Answer:
+  Query rewriting improves how a question is expressed, whereas query expansion adds related terms or synonyms to improve retrieval coverage. Both aim to improve relevance, but expansion primarily targets missing terminology.
+
+---
+ID: be064230-1b05-497f-8e68-f9c1282016f3
+Question: What is query rewriting in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Query rewriting transforms a user's original question into a retrieval-optimized query while preserving its intent. It improves retrieval relevance by reducing ambiguity and aligning the query with the terminology used in indexed documents.

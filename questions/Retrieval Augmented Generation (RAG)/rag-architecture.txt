@@ -1,0 +1,171 @@
+Section: RAG Architecture
+
+---
+ID: ea7512d4-c570-44a9-bdf1-7a04d8abe247
+Question: How would you protect a RAG system from prompt injection?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would treat retrieved documents and user-provided content as untrusted data.
+  I would enforce trusted ingestion sources, document permissions, clear separation between instructions and retrieved evidence, restricted tool access and output validation.
+  For agentic RAG, sensitive actions would require authorization outside the LLM.
+
+  I would also test the application against adversarial documents and indirect prompt injection attempts.
+
+  No single prompt or content-filtering mechanism guarantees complete protection, so multiple security layers are necessary.
+
+---
+ID: 09d2b599-cde8-4377-ad0e-390ce7f05562
+Question: How would you handle thousands of concurrent users?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would make the API layer stateless and horizontally scalable behind a load balancer.
+
+  I would use asynchronous I/O for vector database requests and LLM API calls, bounded concurrency, connection pooling and rate limiting.
+
+  Heavy document ingestion would be moved to separate background workers using message queues.
+
+  I would also consider provider API quotas, backpressure, request timeouts, retry policies and autoscaling based on actual traffic.
+
+  Asynchronous programming improves I/O concurrency, but it does not automatically make CPU-intensive embedding or reranking operations faster.
+
+---
+ID: 479dd702-ab56-4bb1-aeae-e7e76ea0bdd2
+Question: How would you implement caching in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would introduce caching at appropriate stages.
+  | Cache Layer | Stores |
+  |---|---|
+  | Embedding cache | Previously generated query or document embeddings |
+  | Retrieval cache | Results of previous retrieval requests |
+  | Response cache | Previously generated answers |
+  | Semantic cache | Answers associated with semantically similar queries |
+
+  Redis can be used for cache storage, with vector search capabilities where semantic caching is required.
+
+  Cache keys should incorporate relevant tenant identity, authorization scope, knowledge-base version and model configuration.
+
+  I would invalidate stale cache entries whenever underlying documents or permissions change.
+
+---
+ID: 65ed6804-601a-401d-908c-eb8c3fcef928
+Question: Your RAG application takes 15 seconds to respond. How would you optimize it?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would first instrument each pipeline stage to identify the actual latency bottleneck.
+
+---
+ID: 37d2335d-58f6-4eed-933b-59fa91fc8fa4
+Question: How would you reduce hallucinations in a production RAG application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would introduce controls at multiple stages rather than relying entirely on prompt engineering.
+  | Stage | Control |
+  |---|---|
+  | Data ingestion | Validate source accuracy and freshness |
+  | Retrieval | Retrieve sufficient and relevant evidence |
+  | Context assembly | Remove irrelevant and conflicting chunks |
+  | Generation | Instruct the model to ground answers in evidence |
+  | Verification | Check factual claims and citation support |
+  | Fallback | Abstain when evidence is insufficient |
+
+  I would measure the impact using faithfulness, answer correctness and hallucination rate.
+  RAG reduces hallucination risk, but it does not eliminate hallucinations automatically.
+
+---
+ID: a600f278-dadf-4ace-9ede-ac9310b7ec70
+Question: How would you handle questions requiring information from multiple documents?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use query decomposition and multi-hop retrieval.
+  Independent subqueries can execute in parallel. When one retrieval step depends on the result of another, I would execute those steps sequentially.
+
+  I would verify that all parts of the original question have sufficient evidence before generating the final answer.
+
+---
+ID: a655747a-cf1b-4f63-a949-03580cc2a899
+Question: Why would you introduce a reranker when the vector database already returns similar documents?
+Category: Interview Questions
+Tags: 
+Answer:
+  Embedding-based retrieval is optimized for efficiently searching a large number of documents, but its ranking may not always reflect the exact question intent.
+
+  A cross-encoder reranker jointly processes the query and each candidate document, allowing it to evaluate relevance more precisely.
+
+  I would retrieve a broader candidate pool using the vector database and rerank only that limited set.
+
+  This balances scalability and retrieval quality without applying an expensive reranker to the entire knowledge base.
+
+---
+ID: 6e7b9c4d-c5da-411b-a709-1da95640b101
+Question: How would you update the knowledge base when a document changes?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would implement an incremental ingestion pipeline rather than rebuilding the entire vector database.
+  1.  Detect source document changes using a version, timestamp or content hash.
+      
+  2.  Identify changed and obsolete chunks.
+      
+  3.  Regenerate embeddings for new or modified chunks.
+      
+  4.  Upsert updated records and remove obsolete records.
+      
+  5.  Activate the new document version and invalidate affected caches.
+
+---
+ID: 0786f070-9bb8-43bf-beb6-951f2ceb2e77
+Question: How would you decide the optimal chunk size for a RAG application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would consider the document structure, embedding model, expected questions and context requirements.
+
+  Smaller chunks can improve retrieval specificity but may lose surrounding context. Larger chunks preserve more information but may introduce irrelevant content.
+
+  I would start with a reasonable baseline, such as 300–500 tokens with limited overlap, and experiment with multiple configurations.
+
+  I would evaluate context precision, context recall, answer correctness and token consumption using the same golden dataset.
+
+  For structured documents such as policies, legal documents and technical manuals, I would prefer structure-aware chunking where possible.
+
+---
+ID: 9636d0c0-63c4-42c5-8d2d-f0cdc7f93ab1
+Question: How would you design a RAG application supporting multiple data sources?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would introduce a query-routing layer that selects the appropriate retrieval mechanism.
+
+  For example, document-based questions would use vector search, numerical aggregations would use SQL, and real-time business information would come from authenticated APIs.
+
+  For complex queries, I would decompose the question into subqueries, execute independent retrieval operations in parallel, combine their results and generate an answer with source attribution.
+
+  This avoids forcing every type of business data into a vector database.
+
+---
+ID: 82f1568c-86b9-4187-9873-bcaf7b13c572
+Question: How would you design an end-to-end RAG application from scratch?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would first understand the business requirements, document types, expected query patterns, accuracy requirements and latency constraints.
+
+  I would then design two independent pipelines:
+
+  -   **Ingestion pipeline:** Document loading, parsing, preprocessing, chunking, embedding and vector indexing.
+      
+  -   **Query pipeline:** Authentication, query processing, retrieval, reranking, context assembly and answer generation.
+      
+
+  I would expose the query pipeline through a FastAPI backend, store original documents in object storage and use a vector database for semantic retrieval.
+
+  Finally, I would establish a golden QA dataset, implement evaluation metrics, and add production monitoring and feedback mechanisms.
+
+  I would initially implement a simple RAG architecture and introduce additional complexity based on measured failure cases.

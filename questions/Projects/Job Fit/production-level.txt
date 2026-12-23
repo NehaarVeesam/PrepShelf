@@ -1,0 +1,127 @@
+Section: Production-level
+
+---
+ID: 7c0d5b7b-8987-42ca-8841-5f28a4103be4
+Question: How would you implement caching in JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  Caching stores previously computed results so that repeated requests do not require unnecessary processing.
+  | **Cacheable Component** | **Cache Key Example** |
+  |---|---|
+  | Resume parsing | Resume content hash |
+  | Candidate profile | Resume hash + extraction version |
+  | Query embedding | Query hash + embedding model version |
+  | Retrieval results | Query + filters + index version |
+  | Reranking results | Query + candidate set + model version |
+  | Semantic evidence review | Resume hash + job version + missing skill + model version |
+
+  Redis can be used as a distributed caching layer.
+
+  Cache invalidation is particularly important because job descriptions, model versions and candidate profiles may change.
+
+  User-specific cache entries must also respect tenant boundaries and access permissions.
+
+---
+ID: 5ab514bc-1f3f-4311-a402-44f60885866e
+Question: How would you reduce the latency of the RAG pipeline?
+Category: Interview Questions
+Tags: 
+Answer:
+  First, I would measure the latency of individual pipeline stages to identify actual bottlenecks.
+  My optimization strategies would include:
+
+  -   Execute BM25 and dense retrieval concurrently.
+      
+  -   Precompute job embeddings during ingestion.
+      
+  -   Cache candidate profiles and query embeddings.
+      
+  -   Load models once instead of loading them for every request.
+      
+  -   Batch cross-encoder inference.
+      
+  -   Restrict reranking to a reasonable candidate pool.
+      
+  -   Make LLM explanations and semantic evidence review optional or asynchronous.
+      
+
+  Since the deterministic recommendation engine does not depend on the LLM, recommendations can be returned before optional semantic reviews are completed.
+
+---
+ID: 32b33905-df55-46ec-aaa9-fa73fe9926dd
+Question: What is HNSW, and why is it useful for JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  **HNSW — Hierarchical Navigable Small World** is a graph-based algorithm used for approximate nearest-neighbor search.
+
+  It organizes vectors into interconnected graph layers, allowing the search algorithm to navigate toward relevant vectors without examining every stored vector.
+
+  | **Exact Nearest-Neighbor Search** | **Approximate Nearest-Neighbor Search** |
+  |---|---|
+  | Compares all vectors | Searches a subset efficiently |
+  | Guarantees exact nearest results | May miss some nearest results |
+  | Expensive at large scale | Suitable for large-scale retrieval |
+
+  The important trade-off is **search accuracy versus retrieval latency**.
+
+  HNSW is a relevant production concept for Qdrant, but you should not claim that JobFit explicitly configures or tunes HNSW in its current implementation.
+
+---
+ID: 81775f65-9827-4a0d-84f6-702587c2e527
+Question: How would you scale this application to one million job postings?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would separate job ingestion from online candidate matching and deploy Qdrant as a dedicated vector database service.
+
+  The BM25 component could be moved to a scalable search engine such as Elasticsearch or OpenSearch.
+
+  Embedding and reranking models would be loaded once per worker or deployed as separate inference services.
+
+  I would also introduce asynchronous ingestion, incremental indexing, metadata filtering, caching, batch inference, model monitoring and horizontal scaling.
+
+  The two-stage retrieval architecture would remain fundamentally the same.
+
+---
+ID: 7d073d0a-0cc9-4e6d-af65-981f4c59b565
+Question: How would you improve JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Area** | **Potential Improvement** |
+  |---|---|
+  | Resume parsing | OCR and layout-aware parsing |
+  | Skill extraction | Skill ontology, aliases and semantic evidence extraction |
+  | Query construction | Include project descriptions and experience context |
+  | Retrieval | Metadata filtering and multi-query retrieval |
+  | Reranking | Retrieve a larger candidate pool before reranking |
+  | Matching | Role-specific thresholds and skill importance weighting |
+  | Evaluation | Larger, human-labelled real-world datasets |
+  | Scalability | Persistent model loading, caching and parallel processing |
+  | Security | Authentication, resume privacy and secure file handling |
+  | Observability | Latency, retrieval quality and model failure monitoring |
+
+---
+ID: 259366fd-315b-41a8-89fb-d4bc60c72076
+Question: What are the current limitations of JobFit?
+Category: Interview Questions
+Tags: 
+Answer:
+  The main limitations are:
+
+  -   A small synthetic catalog and evaluation dataset rather than real-world recruitment data.
+  -   Vocabulary-based skill extraction that may miss synonyms and indirectly expressed experience.
+  -   No dedicated OCR pipeline for scanned resumes.
+      
+  -   Resume experience extraction relies on explicitly formatted experience statements.
+      
+  -   Reranking cannot recover jobs missing from the initial shortlist.
+      
+  -   A fixed required-skill coverage threshold that may not suit every job category.
+      
+  -   A local deployment architecture that would need additional work for large-scale concurrent usage.
+      
+
+  Identifying these limitations demonstrates that you understand the system's design trade-offs.

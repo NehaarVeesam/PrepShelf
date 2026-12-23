@@ -1,0 +1,264 @@
+Section: Evaluation
+
+---
+ID: 63480c71-650a-44f0-a492-c22cc16397e0
+Question: What metrics would you monitor in production besides answer quality?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would monitor p50 and p95 latency, retrieval latency, token consumption, cost per request, error rates, empty retrieval rates, abstention rates and user satisfaction.
+
+  A production RAG system must balance accuracy, reliability, latency and operational cost.
+
+---
+ID: b0ce39ee-700f-41be-869f-b52b95e056da
+Question: How would you build an evaluation pipeline for a production RAG system?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would create a versioned golden QA dataset, execute the RAG pipeline for every test question, capture retrieved contexts and generated answers, and calculate retrieval and generation metrics.
+
+  I would store these results, compare them against a baseline and integrate regression tests into CI/CD.
+
+  Production failures would be reviewed and added to the evaluation dataset for continuous improvement.
+
+---
+ID: cc2e5d50-c6cd-4e1e-ba8e-ef293eb67e44
+Question: What is LLM-as-a-Judge? Is it reliable?
+Category: Interview Questions
+Tags: 
+Answer:
+  LLM-as-a-Judge uses an LLM to evaluate another model's response according to predefined criteria.
+
+  It is useful because natural-language responses cannot always be evaluated using exact matching.
+
+  However, it is not completely reliable due to evaluator bias, scoring inconsistency and reasoning limitations. I would validate its judgments against human annotations.
+
+---
+ID: 76cafc9b-d97f-4912-9628-3eeeda1d497a
+Question: What is the difference between RAGAS and DeepEval?
+Category: Interview Questions
+Tags: 
+Answer:
+  RAGAS is commonly used for evaluating and benchmarking RAG pipeline quality.
+
+  DeepEval provides a test-oriented approach where developers can define test cases, metrics, thresholds and automated regression tests.
+
+  Both support RAG evaluation metrics and automated evaluation workflows.
+
+---
+ID: bcf3fb10-83e9-4dbb-be72-5cbbd79e35bc
+Question: What is the RAG Triad in TruLens?
+Category: Interview Questions
+Tags: 
+Answer:
+  The RAG Triad consists of three metrics:
+
+  -   Context relevance — relationship between question and retrieved context.
+      
+  -   Groundedness — relationship between context and generated answer.
+      
+  -   Answer relevance — relationship between question and generated answer.
+      
+
+  Together, they help identify retrieval and generation failures.
+
+---
+ID: 3beca72b-e7ef-4bd5-9b6f-5254962d4e94
+Question: What is RAGAS, and why is it used?
+Category: Interview Questions
+Tags: 
+Answer:
+  RAGAS is an open-source framework that provides standardized metrics for evaluating RAG and LLM applications.
+
+  It helps evaluate retrieval and generation components without manually implementing every evaluation algorithm.
+
+---
+ID: c279a56b-1f4f-4798-80c6-9422f24518e9
+Question: How do you evaluate whether reranking improves your RAG system?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would perform an ablation experiment with and without reranking while keeping the other components constant.
+
+  I would compare ranking metrics such as MRR and NDCG, context precision, final answer correctness and additional latency.
+
+---
+ID: cbd2343e-a80d-4907-92a6-174a8b2569d8
+Question: How do you determine the optimal top-k value?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would run experiments using multiple top-k values on the same evaluation dataset.
+
+  For each value, I would measure context precision, context recall, answer correctness, faithfulness, latency and token cost.
+
+  The optimal value is the one that achieves the best practical balance, not necessarily the highest recall.
+
+---
+ID: d237bf5e-1ace-4b23-9779-f91d7b831b31
+Question: How do you reduce hallucinations in a RAG application?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would improve retrieval quality, use authoritative documents, provide strict grounding instructions, require citations, verify factual claims and implement abstention when evidence is insufficient.
+
+  I would measure the effectiveness of these changes using faithfulness and hallucination metrics.
+
+---
+ID: d70ee5f9-e801-443b-a7c8-dd42e6a73b7d
+Question: How do you identify whether a RAG failure is caused by retrieval or generation?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would perform an **oracle context evaluation**.
+
+  This means replacing the automatically retrieved context with verified ground-truth context and evaluating the generated answer again.
+  If the answer improves significantly with verified context, retrieval is likely the bottleneck. If it remains incorrect, generation is likely the bottleneck.
+
+  Both components can also contribute to the failure.
+
+---
+ID: de7034c8-1f61-4f4c-b96b-53c59ec5dfb5
+Question: All your RAG metrics are good, but users are still dissatisfied. Why?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  Offline evaluation might not accurately represent real user requirements.
+
+  Possible reasons include slow responses, incomplete answers, poor formatting, outdated information, ambiguous queries or an unrepresentative golden dataset.
+
+  I would analyze production feedback and failed user queries and expand the evaluation dataset accordingly.
+
+---
+ID: 2ae157b5-334f-4030-96f0-4bb4e7cab217
+Question: Faithfulness is high, but answer correctness is low. Why?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  The retrieved information may itself be incorrect, outdated or incomplete.
+
+  Another possibility is that the LLM provides only a subset of the required answer.
+
+  I would validate source quality, document freshness, context recall and answer completeness.
+
+---
+ID: ea65776e-ea27-4192-8cd1-f4c0637a9bd2
+Question: Context precision and recall are high, but faithfulness is low. What is the problem?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  The retriever is performing well, but the generator is not correctly utilizing the retrieved information.
+
+  Possible reasons include poor prompting, conflicting documents, excessive context or limitations of the generation model.
+
+  I would investigate the generation stage and introduce stricter grounding instructions and claim verification.
+
+---
+ID: f1834379-0eec-461b-8c94-f05609246f2c
+Question: Your RAG system has high precision but low recall. How would you improve it?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  The retrieved documents are relevant, but some important information is missing.
+
+  I would experiment with increasing top-k, hybrid search, better embedding models, query expansion, multi-query retrieval and improved chunking.
+
+---
+ID: 5b30e2f4-d24c-484a-bf66-cc4c6a519850
+Question: Your RAG system has high context recall but low context precision. What does it indicate?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  The retriever successfully finds most of the required information, but it also retrieves a lot of irrelevant information.
+
+  I would improve precision using reranking, metadata filtering, better chunking, query rewriting or carefully reducing top-k.
+
+---
+ID: 77f415bd-1187-4d9e-bd60-b130d5af626c
+Question: Can we evaluate RAG without ground-truth answers?
+Category: Interview Questions
+Tags: 
+Answer:
+  Yes. Reference-free metrics such as faithfulness, answer relevance and context relevance can evaluate the question, retrieved context and generated answer directly.
+
+  However, reliable evaluation of answer correctness and complete evidence retrieval typically requires reference answers or annotated evidence.
+
+---
+ID: 744bf962-680f-4a83-9d75-855e4d8b7998
+Question: What is the difference between unsupported and contradicted claims?
+Category: Interview Questions
+Tags: 
+Answer:
+  An unsupported claim has insufficient evidence in the retrieved context.
+
+  A contradicted claim directly conflicts with the available evidence.
+
+  Both can be considered grounding failures, but distinguishing them helps with error analysis.
+
+---
+ID: 735940a9-93d5-4cd0-9cb8-015130ac8bf4
+Question: How is faithfulness calculated?
+Category: Interview Questions
+Tags: 
+Answer:
+  First, the generated answer is broken into individual factual claims. Each claim is then checked against the retrieved context.
+
+  The faithfulness score is calculated as the number of supported claims divided by the total number of evaluated claims.
+
+---
+ID: ef0cc611-5183-4a4c-98ca-1a2b4c92a068
+Question: What is the difference between context precision and context recall?
+Category: Interview Questions
+Tags: 
+Answer:
+  Context precision measures how much retrieved information is relevant.
+
+  Context recall measures how much required relevant information was successfully retrieved.
+
+  For example, if there are 10 relevant documents and the retriever returns 5 documents, of which 4 are relevant:
+
+  -   Precision = 4/5 = 80%.
+      
+  -   Recall = 4/10 = 40%.
+
+---
+ID: 159588be-10ba-488f-aa6c-08a7122c44de
+Question: What is the difference between faithfulness and answer relevance?
+Category: Interview Questions
+Tags: 
+Answer:
+  Faithfulness measures whether the answer is grounded in the retrieved documents.
+
+  Answer relevance measures whether the answer addresses the user's question.
+
+  An answer can be faithful but irrelevant, or relevant but hallucinated.
+
+---
+ID: 240d4731-e09d-4bad-a0a1-6713291aa5a7
+Question: What is the difference between faithfulness and answer correctness?
+Category: Interview Questions
+Tags: 
+Answer:
+  Faithfulness checks whether the generated answer is supported by the retrieved context.
+
+  Answer correctness checks whether the generated answer agrees with the verified ground truth.
+
+  For example, if an outdated document mentions 15 paid leaves when the actual policy allows 20, an answer mentioning 15 can be faithful but incorrect.
+
+---
+ID: 4b203adf-f529-4d39-a28f-faacef9770de
+Question: How do you evaluate a RAG system?
+Category: Interview Questions
+Tags: 
+Answer:
+  I evaluate a RAG system at three levels:
+
+  -   **Retriever:** Context precision, context recall, Hit Rate and MRR.
+      
+  -   **Generator:** Faithfulness, answer relevance and hallucination rate.
+      
+  -   **End-to-end:** Answer correctness, citation accuracy, latency and cost.
+      
+
+  I use a golden QA dataset to establish a baseline and measure improvements whenever the pipeline changes.

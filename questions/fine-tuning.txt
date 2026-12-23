@@ -1,0 +1,74 @@
+Section: Fine - Tuning
+
+---
+ID: b023d060-5610-456b-9453-e72c3ceb09a1
+Question: After fine-tuning an LLM on company-specific data, its domain accuracy improves significantly, but its general reasoning and conversational abilities deteriorate. What happened, and how would you fix it?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  This could be **catastrophic forgetting**, where adapting a model to new tasks degrades previously learned capabilities.
+
+  It could also result from overfitting or a narrow training distribution.
+
+  ### Possible causes
+
+  -   High learning rate
+  -   Excessive training epochs
+  -   Small or repetitive dataset
+  -   Limited diversity in training samples
+  -   Updating too many model parameters
+  -   Poor-quality instruction-response pairs
+
+  ### Solutions
+
+  1.  Reduce the learning rate.
+  2.  Reduce training epochs.
+  3.  Introduce early stopping.
+  4.  Use LoRA or other PEFT techniques.
+  5.  Mix domain-specific data with general instruction data.
+  6.  Improve dataset diversity and quality.
+  7.  Evaluate intermediate checkpoints.
+
+  I would maintain two separate evaluation datasets.
+
+  -   Domain-specific evaluation dataset
+  -   General capability evaluation dataset
+
+  I would select the checkpoint that provides the best balance between domain improvement and general capability retention.
+
+  **Key takeaway:** Fine-tuning success must be measured against both newly acquired capabilities and previously existing capabilities.
+
+---
+ID: 012b4660-a241-4814-bca7-a2cf9223adf6
+Question: You need to fine-tune a 7B LLM on a domain-specific dataset, but you have access to only a single 24 GB GPU. How would you approach this?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  Full fine-tuning requires memory for model weights, gradients, optimizer states and activations.
+
+  I would use Parameter-Efficient Fine-Tuning (PEFT), specifically LoRA or QLoRA.
+  LoRA
+  Low-Rank Adaptation freezes the original model weights and introduces smaller trainable matrices.
+  \[
+  W' = W + \frac{\alpha}{r}BA
+  \]
+  Where:
+  - \(W\) — Original frozen weight matrix
+  - \(A,B\) — Trainable low-rank matrices
+  - \(r\) — Rank of adaptation
+  - \(\alpha\) — Scaling parameter
+  QLoRA
+  QLoRA stores the frozen base model in quantized precision, typically 4-bit, while training LoRA adapters in higher precision.
+
+  | Feature | Full fine-tuning | LoRA | QLoRA |
+  | --- | --- | --- | --- |
+  | Base weights | Updated | Frozen | Frozen |
+  | Trainable parameters | All | Small subset | Small subset |
+  | Memory requirement | High | Lower | Lowest of the three, typically |
+  | Base model precision | Usually higher | Usually higher | Typically 4-bit |
+
+  I would additionally use gradient accumulation, gradient checkpointing, mixed precision and a small micro-batch size.
+
+  I would validate whether the chosen sequence length and adapter configuration fit the available GPU memory.
+
+  **Key takeaway:** QLoRA is a practical starting point for adapting large models with limited GPU resources.

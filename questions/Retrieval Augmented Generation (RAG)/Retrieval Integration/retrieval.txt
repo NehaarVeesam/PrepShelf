@@ -1,0 +1,57 @@
+Section: Retrieval
+
+---
+ID: 2b03a9d6-1a8e-4704-9711-803c9c26ef9a
+Question: When would you use MMR in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use MMR when the initial retrieval results contain many redundant or overlapping chunks, especially for broad questions that require coverage of multiple aspects. It helps maximize the information diversity within a limited context window.
+
+---
+ID: e3c69846-10b8-471e-bd10-4a3f38cde72f
+Question: What is sentence-window retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  It retrieves a relevant sentence using its embedding and expands the result to include neighboring sentences, providing additional context without indexing large, less focused chunks.
+
+---
+ID: b2890bc2-83d1-4ba5-a9c1-09e52ef0dcf7
+Question: Why use parent-child retrieval instead of simply increasing the chunk size?
+Category: Interview Questions
+Tags: 
+Answer:
+  Larger chunks provide more context but can produce less focused embeddings. Parent-child retrieval searches using smaller, more precise chunks and returns their larger parent content, improving the balance between retrieval precision and context completeness.
+
+---
+ID: b5eede42-ebb7-4018-bfb0-9b8cc49ecbb7
+Question: How does contextual retrieval solve the loss of context caused by chunking?
+Category: Interview Questions
+Tags: 
+Answer:
+  Contextual retrieval enriches each chunk with relevant information about its parent document or section before indexing. This helps the retriever understand otherwise isolated chunks while preserving the original text as evidence.
+
+---
+ID: b74de6db-8dea-4e1e-9e94-b353fd6a0564
+Question: How do you determine the optimal Top-K value?
+Category: Interview Questions
+Tags: 
+Answer:
+  There is no universally optimal K. I would evaluate different values using retrieval recall, precision, answer quality, token consumption and latency. A common approach is to retrieve a larger candidate set initially and rerank it to select a smaller set for the LLM.
+
+---
+ID: f37100c0-c24d-45a4-b275-8ffe784c7fef
+Question: Dense Retrieval
+Category: Definitions
+Tags: 
+Answer:
+  Continue
+
+---
+ID: 5ea0ff2e-5b13-4430-a457-7bf51f1c76ab
+Question: Why is dense retrieval useful in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Dense retrieval enables semantic search by comparing vector representations of queries and documents. It can identify relevant content even when the query and document use different words to express the same concept.

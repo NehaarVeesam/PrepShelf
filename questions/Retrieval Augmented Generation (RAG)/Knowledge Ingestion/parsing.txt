@@ -1,0 +1,226 @@
+Section: Parsing
+
+---
+ID: b85896ea-525a-4c90-b029-c5ac948ee42f
+Question: What is the difference between ingestion, indexing and retrieval?
+Category: Interview Questions
+Tags: 
+Answer:
+  Ingestion extracts and prepares data from source systems. Indexing converts that data into searchable representations and organizes it for efficient search. Retrieval searches the index to find relevant information for a user query.
+
+---
+ID: cb3acb37-1940-401c-b4c2-384413ccb3b0
+Question: How would you evaluate the overall ingestion pipeline?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would evaluate it at three different levels.
+
+  | **Level** | **Metrics** |
+  |---|---|
+  | Parsing quality | CER, WER, table accuracy, reading order accuracy, completeness |
+  | Operational quality | Latency, throughput, cost per page, failure rate |
+  | Downstream RAG quality | Recall@K, MRR, nDCG, answer correctness, citation accuracy |
+
+  A parser that achieves excellent OCR accuracy may still produce poor RAG results if it fails to preserve heading hierarchy or table relationships.
+
+  Therefore, downstream retrieval and generation evaluation are essential.
+
+---
+ID: 22338fbb-6225-4363-a494-7e0a60049dd6
+Question: What is idempotency in document ingestion?
+Category: Interview Questions
+Tags: 
+Answer:
+  Idempotency ensures that processing the same ingestion request multiple times does not produce unintended duplicate results.
+
+  Consider a document parsing worker that successfully indexes a document but crashes before acknowledging its message.
+
+  The message queue may deliver the same job again.
+
+  Without idempotency, duplicate chunks may be created.
+
+  With idempotency, stable identifiers, unique constraints and upsert operations ensure that reprocessing the same document version does not create duplicate records.
+
+---
+ID: ca3cce3a-2a48-420f-8d96-7d9b8f8b953d
+Question: How would you handle document updates without reprocessing the entire knowledge base?
+Category: Scenario-Based Questions
+Tags: 
+Answer:
+  I would assign stable document identifiers and maintain content hashes and document versions.
+
+  When a document changes, the system compares its current version with the previously indexed version.
+
+  Only changed documents, or changed sections where reliable comparison is possible, are reprocessed.
+
+  Old chunks must be removed or marked inactive so that retrieval does not return stale information.
+
+  This is called **incremental ingestion**.
+
+  For consistency, I would publish the new version only after its required chunks and embeddings are successfully indexed.
+
+---
+ID: 7eec94dd-ebc8-48ab-b8be-8895229ef61f
+Question: What is the difference between image captioning and image embeddings?
+Category: Interview Questions
+Tags: 
+Answer:
+  Image captioning converts an image into natural-language text.
+  Image embeddings convert an image into numerical vector representations.
+
+---
+ID: 0ee04a8d-a895-404f-b81b-d60e4f3338cd
+Question: What are the different approaches to multimodal RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  There are three major architectural approaches.
+  - **Approach 1: Convert everything into text**
+    - Images, charts and tables are converted into textual representations and indexed using a text embedding model.
+  - **Approach 2: Native multimodal embeddings**
+    - Text and images are encoded into compatible representations, allowing cross-modal retrieval.
+  - **Approach 3: Text summaries with original visual assets**
+    - Text summaries are indexed for retrieval, but the original images are passed to a VLM during answer generation.
+
+---
+ID: b694602e-5992-49f7-9527-ca1b4d238f46
+Question: How would you ingest charts into a RAG system?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use a combination of structured extraction and visual understanding.
+
+  The ingestion pipeline would identify the chart, extract its title, axes and legend, recover data points when possible, and generate a searchable description.
+
+  The original chart image would also be preserved.
+
+---
+ID: dae4c6ff-ef5d-4f37-940f-8dbdf54cb366
+Question: How do you evaluate table extraction quality?
+Category: Interview Questions
+Tags: 
+Answer:
+  Important evaluation metrics include cell-level accuracy, table detection precision and recall, header association accuracy, row and column structure accuracy and numerical value accuracy.
+
+  Two advanced metrics worth knowing are:
+
+  **TEDS (Tree Edit Distance-based Similarity):** Compares predicted and ground-truth table representations using their tree structures, commonly represented as HTML.
+
+  **GriTS (Grid Table Similarity):** Evaluates similarity between predicted and ground-truth tables based on grid structure, content or cell locations.
+
+  For enterprise applications, exact numerical accuracy may be more important than visual similarity.
+
+---
+ID: 32703781-0017-4336-862f-c036f12ace7c
+Question: Can vector search accurately answer numerical questions from tables?
+Category: Interview Questions
+Tags: 
+Answer:
+  Not always.
+
+  Vector search is designed for semantic similarity, not exact mathematical computation.
+
+  Consider the question:
+
+  > What is the total revenue of all products with profit greater than ₹10,000?
+
+  A vector search might retrieve some relevant rows, but it does not guarantee that every matching row is retrieved.
+
+  For such queries, I would use:
+
+  -   Semantic retrieval to identify the relevant table.
+      
+  -   SQL or Pandas to execute filtering and calculations.
+      
+  -   An LLM to explain the computed result.
+      
+
+  This is an example of combining unstructured retrieval with structured data querying.
+
+---
+ID: a3ef7650-3147-4195-8771-bc7c62e8a65c
+Question: Should tables be chunked like normal text?
+Category: Interview Questions
+Tags: 
+Answer:
+  Generally, no.
+
+  Arbitrary text chunking can separate table headers from rows or break relationships between cells.
+
+  For small tables, I would preserve the entire table as one logical chunk, provided it fits within the token budget.
+
+  For large tables, I would divide the table into row groups while repeating the relevant headers and units in each chunk.
+
+  Chunk 1:
+  Product | Revenue | Profit
+  Laptop  | 80000   | 12000
+  Mobile  | 50000   | 8000
+
+  Chunk 2:
+  Product | Revenue | Profit
+  Tablet  | 30000   | 5000
+  Monitor | 20000   | 3000
+
+---
+ID: c36d1fb0-0e7c-47ec-bd3a-c83fda1aec81
+Question: How would you handle a multi-column research paper in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would first perform layout detection to identify individual columns, headings, paragraphs, figures and tables.
+
+  Using bounding boxes and document structure, I would reconstruct the correct reading sequence and associate each element with its section.
+
+  I would then generate chunks based on logical sections rather than raw PDF extraction order.
+
+  This prevents sentences from different columns from being combined into the same chunk.
+
+---
+ID: a9ede383-b30d-4ec1-9880-2d4ec77632a4
+Question: How do you evaluate OCR performance?
+Category: Interview Questions
+Tags: 
+Answer:
+  Two important metrics are:
+
+  Character Error Rate (CER): Measures character-level recognition errors.
+  \[
+  CER=\frac{S+D+I}{N}
+  \]
+
+  Word Error Rate (WER): Measures word-level recognition errors.
+  \[
+  WER=\frac{S_w+D_w+I_w}{N_w}
+  \]
+
+  Where S represents substitutions, D represents deletions, I represents insertions and N represents the number of elements in the ground-truth text.
+
+---
+ID: b6830671-0db7-40d3-89b4-979a15ec0fc7
+Question: What is the difference between OCR and a Vision-Language Model?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **OCR (Optical Character Recognition)** | **VLM (Vision-Language Model)** |
+  |---|---|
+  | Recognizes text inside images | Understands visual and textual information |
+  | Primarily performs transcription | Performs transcription and reasoning |
+  | Can provide word-level coordinates | Can describe complex visual relationships |
+  | Generally lower computational cost | Generally higher computational cost |
+  | Can misrecognize characters | Can hallucinate information |
+  | Suitable for scanned text | Suitable for diagrams, charts, and complex layouts |
+
+---
+ID: 232915ad-7166-4237-9121-46b2b5cd9090
+Question: Why is document parsing important in RAG?
+Category: Interview Questions
+Tags: 
+Answer:
+  Document parsing determines the quality of information that enters the RAG pipeline.
+
+  If parsing produces incomplete text, incorrect reading order or broken table structures, the subsequent chunking and embedding stages will operate on incorrect information.
+
+  This leads to poor retrieval and potentially incorrect LLM responses.
+
+  **Garbage in, garbage out.** Even a powerful embedding model or LLM cannot reliably recover information that was lost during ingestion.

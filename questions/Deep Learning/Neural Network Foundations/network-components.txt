@@ -1,0 +1,129 @@
+Section: Network Components
+
+---
+ID: fc63bc81-6887-42e9-a771-16149ad59936
+Question: What are different weight initialization techniques?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Technique** | **Description** |
+  |---|---|
+  | Zero initialization | Sets weights to zero; generally unsuitable for hidden layers |
+  | Random initialization | Initializes weights with random values |
+  | Xavier/Glorot | Helps maintain activation variance; commonly used with Tanh |
+  | He/Kaiming | Designed for ReLU and its variants |
+  | Orthogonal | Uses orthogonal matrices to help preserve signal propagation |
+
+---
+ID: 59cdf04c-a6ec-4547-aff5-8e9bd3173db2
+Question: What happens if all weights are initialized to zero?
+Category: Interview Questions
+Tags: 
+Answer:
+  Neurons within the same hidden layer can learn identical representations because they receive identical gradients under symmetric conditions.
+  This is called the **symmetry problem**.
+  Random weight initialization helps different neurons learn different features. Initializing biases to zero is generally acceptable when the weights are appropriately initialized.
+
+---
+ID: 8d45aa57-e65b-45f8-8379-794480d04c47
+Question: Why do we need nonlinear activation functions in an MLP?
+Category: Interview Questions
+Tags: 
+Answer:
+  Without nonlinear activation functions, stacking multiple linear layers is equivalent to a single affine layer.
+  For example:
+  \[
+  h=W_1x+b_1
+  \]
+
+  \[
+  y=W_2h+b_2
+  \]
+
+  Substituting h:
+  \[
+  y=W_2W_1x+W_2b_1+b_2
+  \]
+
+  This can be simplified to:
+  \[
+  y=Wx+b
+  \]
+
+  Therefore, adding more layers without nonlinear activation functions does not improve the network's ability to learn nonlinear relationships.
+
+---
+ID: 9e5bfbbf-d486-4d09-bacf-d1d3f5e88503
+Question: Fully Connected Layer
+Category: Definitions
+Tags: 
+Answer:
+  A fully connected layer, also called a Dense or Linear layer, is a layer in which every neuron receives input from every neuron in the previous layer.
+  PyTorch uses `nn.Linear()`, whereas TensorFlow/Keras uses `Dense()`.
+
+---
+ID: 0a49c2ce-03ce-45a0-9dd9-88a5cced5069
+Question: What happens if a neural network has no bias?
+Category: Interview Questions
+Tags: 
+Answer:
+  The network becomes less flexible because individual neurons cannot independently shift their activation thresholds.
+  For a single linear neuron, the decision boundary is forced to pass through the origin. This can limit the relationships the model can learn.
+
+---
+ID: 59352069-5976-4db4-87be-62aa4259ec8a
+Question: What is the difference between parameters and hyperparameters?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Parameters** | **Hyperparameters** |
+  |---|---|
+  | Learned during training | Configured or selected before/during training |
+  | Weights | Learning rate |
+  | Biases | Number of layers |
+  | Embedding values | Batch size |
+  | Other trainable values | Number of epochs |
+
+---
+ID: 808e162e-fc3b-40e0-9844-0572fa19429c
+Question: Weights and Biases
+Category: Definitions
+Tags: 
+Answer:
+  Weights determine how much each input contributes to a neuron's weighted sum. Bias shifts the weighted sum independently of the input.
+
+  Both are trainable parameters that are updated to minimize the loss function.
+
+---
+ID: 35f1df71-2a36-47ac-8d58-b09c93fef8a7
+Question: Why can't a single perceptron solve XOR?
+Category: Interview Questions
+Tags: 
+Answer:
+  XOR is not linearly separable. A single perceptron can only create a linear decision boundary, which cannot correctly separate XOR classes.
+
+  An MLP with hidden neurons and nonlinear activation functions can combine multiple boundaries to solve XOR.
+
+---
+ID: 4234badb-81a4-4ac5-b682-25d4101bba4d
+Question: What is the difference between a perceptron and an MLP?
+Category: Interview Questions
+Tags: 
+Answer:
+  | **Perceptron** | **MLP (Multi-Layer Perceptron)** |
+  |---|---|
+  | Single computational neuron | Multiple layers of neurons |
+  | No hidden layers | One or more hidden layers |
+  | Linear decision boundary | Can learn nonlinear decision boundaries |
+  | Classical step activation function | ReLU, Sigmoid, Tanh, etc. |
+  | Cannot solve XOR problem | Can solve XOR problem |
+  | Uses perceptron learning rule | Typically uses backpropagation and gradient-based optimization |
+
+---
+ID: 111674aa-76e0-4fa5-836e-e7001de590d2
+Question: Perceptron
+Category: Definitions
+Tags: 
+Answer:
+  A perceptron is the simplest artificial neuron that accepts multiple inputs, calculates their weighted sum, adds a bias and applies a step activation function to produce a binary output.
+  It acts as a linear binary classifier.

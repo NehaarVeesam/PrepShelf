@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "node",
+  "functions": {
+    "server.js": {
+      "includeFiles": "{index.html,login.html,styles.css,favicon.svg,app.js,question-format.js,vendor/**,questions/**,images/**}",
+      "excludeFiles": "{.env,.env.*}"
+    }
+  }
+}
