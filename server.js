@@ -37,7 +37,7 @@ const files = new Map([
   ["/index.html", ["index.html", "text/html"]],
   ["/styles.css", ["styles.css", "text/css"]],
   ["/favicon.svg", ["favicon.svg", "image/svg+xml"]],
-  ["/app.js", ["app.js", "text/javascript"]],
+  ["/app.js", ["client.js", "text/javascript"]],
   ["/question-format.js", ["question-format.js", "text/javascript"]],
   ["/vendor/markdown-it.min.js", ["vendor/markdown-it.min.js", "text/javascript"]],
   ["/vendor/turndown.js", ["vendor/turndown.js", "text/javascript"]],
