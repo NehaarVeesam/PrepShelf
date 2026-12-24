@@ -1,0 +1,285 @@
+Section: Langgraph
+
+---
+ID: 2c222dd6-70ca-419e-9865-cec2b3325e10
+Question: How would you manage the cost of a multi-agent LangGraph application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would track token consumption, tool calls and execution costs per node and per run.
+
+  Simple classification and routing tasks could use smaller models or deterministic functions, while complex reasoning could use more capable models.
+
+  I would limit agent iterations, avoid redundant model calls, summarize context, cache reusable results and invoke specialized agents only when required.
+
+  Cost budgets can be maintained in state and checked through conditional routing.
+
+---
+ID: 70e6b1d1-6094-4449-9b21-cb2197236b1d
+Question: A tool returns malicious instructions that attempt to change the agent's behavior. How would you secure the workflow?
+Category: Interview Questions
+Tags: 
+Answer:
+  Tool outputs and retrieved documents should be treated as untrusted data rather than authoritative instructions.
+
+  I would constrain available tools, validate their arguments, enforce server-side authorization and require human approval for sensitive operations.
+
+  Prompts and structured outputs can reduce unwanted behavior, but security-critical decisions must be enforced deterministically outside the model.
+
+  LangGraph provides orchestration capabilities, not automatic protection against prompt injection.
+
+---
+ID: 0c73b193-bad5-439c-97e3-71e2f2f5ab8a
+Question: How would you scale LangGraph to support thousands of concurrent users?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would keep API instances horizontally scalable and persist graph state in shared infrastructure.
+
+  Each conversation would have an isolated thread ID. Long-running tasks could be processed through a managed execution service or worker infrastructure.
+
+  I would enforce concurrency limits, provider rate limits, database connection pooling, request timeouts and backpressure.
+
+  Concurrent runs targeting the same thread would need an appropriate coordination or serialization strategy to prevent conflicting state changes.
+
+---
+ID: d01b53b0-1f96-41df-8391-d19702d4c500
+Question: How would you debug an agent that occasionally generates incorrect reports?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would inspect execution traces, graph state history, tool inputs and outputs, prompts and routing decisions.
+
+  Checkpoint history would help identify the execution step where the information became incorrect.
+
+  Using time travel, I could modify the problematic intermediate state and replay the remaining workflow.
+
+  Finally, I would create regression tests and evaluation datasets to verify that the correction works across similar inputs.
+
+---
+ID: 33eee125-d25d-4d36-b1c2-9864599eac45
+Question: An agent takes 40 seconds to respond. How would you identify and improve its performance?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would first trace individual node execution times rather than optimizing blindly.
+
+  Using LangSmith or another observability system, I would identify slow LLM calls, external APIs, redundant retrieval and sequential tasks that could execute concurrently.
+
+  Depending on the findings, I would use parallel execution, smaller models for simple tasks, caching, prompt optimization and reduced context size.
+
+  Streaming would improve perceived responsiveness, but actual latency should be measured separately.
+
+---
+ID: 334607f7-5b6f-445c-a873-f34b8572cf7a
+Question: How would you integrate a LangGraph agent into a React and FastAPI application?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would expose FastAPI endpoints for starting an agent run, retrieving thread state, streaming execution events and resuming interrupted runs.
+
+  LangGraph would execute on the backend with a persistent checkpointer.
+
+  React would consume token and progress events through SSE or WebSockets and display approval interfaces when required.
+
+  For long-running workflows, I would consider a worker queue or dedicated execution service rather than tying the entire workflow lifecycle to an HTTP connection.
+
+---
+ID: 7fbd4068-aa2a-4ffb-b02b-c2824faa06d0
+Question: How would you allow a human to modify an AI-generated document before continuing the workflow?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would interrupt the graph with the generated document as part of the interrupt payload.
+
+  The frontend would display the document and allow the reviewer to approve, reject or edit it.
+
+  The edited document would be passed back using `Command(resume=...)`. The approval node would validate the response, update the state and route execution accordingly.
+
+---
+ID: 13fadeee-9df6-49e3-8e9d-8d6fe15718cd
+Question: An interrupted node performs an external API operation before calling interrupt(). What problem can occur when it resumes?
+Category: Interview Questions
+Tags: 
+Answer:
+  The node restarts from its beginning when resumed.
+
+  Therefore, operations before the interrupt may execute again, potentially causing duplicate payments, duplicate emails or repeated database modifications.
+
+  I would move the operation into a separate node after approval, or make it idempotent and independently durable if it must execute beforehand.
+
+---
+ID: d752bf8b-3770-48e5-a2f0-dcaea51a6e4e
+Question: How would you build an AI agent that generates SQL queries but requires approval before modifying database records?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would separate query generation, validation, approval and execution into distinct nodes.
+
+  Read-only and write operations would be classified and validated using deterministic rules.
+
+  Write operations would route through an approval node using `interrupt()`. Only after authorized approval would execution continue.
+
+  The database layer would also enforce least-privilege permissions. Human approval should not replace backend security controls.
+
+---
+ID: 44525028-f575-4d80-ba3a-839020d5843e
+Question: An application uses InMemorySaver and works correctly locally, but conversations disappear after deployment restarts. Why?
+Category: Interview Questions
+Tags: 
+Answer:
+  `InMemorySaver` stores checkpoints in process memory.
+
+  When the process restarts, the stored data is lost. Multiple application replicas may also have separate in-memory histories.
+
+  I would replace it with a shared persistent checkpointer and ensure the application consistently uses the correct thread IDs.
+
+---
+ID: 36ad8fe6-c23e-4260-a9ae-3f96d09c187e
+Question: Your chatbot has thousands of messages in its state, causing high token usage. How would you optimize it?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would separate persisted conversation history from the context actually supplied to the model.
+
+  Possible strategies include trimming older messages, summarizing previous conversations and retrieving only relevant historical information.
+
+  Large documents and intermediate artifacts could be stored externally, with only references maintained in graph state.
+
+  Checkpointing preserves state but does not automatically optimize LLM context size.
+
+---
+ID: 05bc940f-2961-4e71-b0a2-fc9d99c2024c
+Question: How would you implement memory for a chatbot that supports multiple users and multiple conversations per user?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would assign each conversation a unique thread ID and use a checkpointer to persist its conversation state.
+
+  Cross-conversation preferences would be stored separately in a Store using namespaces associated with the authenticated user.
+
+  The backend would verify ownership of thread IDs and memory namespaces to prevent unauthorized access to another user's information.
+
+---
+ID: 278619af-79aa-4172-9c71-dc2605d691e1
+Question: Your agent performs five expensive LLM calls, but the sixth call fails. How would you avoid repeating all previous calls?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would configure a persistent checkpointer such as `PostgresSaver`.
+
+  Previously completed execution steps can be recovered from persisted checkpoints, allowing the graph to resume without unnecessarily repeating completed work.
+
+  I would also place expensive operations into appropriately separated nodes or durable tasks so that their results can be persisted independently.
+
+  Transient failures can be handled with targeted retry policies.
+
+---
+ID: 47195201-dcdd-4a5c-8a31-93d099540bb5
+Question: A parallel research workflow combines results using operator.add, but duplicate documents are appearing. How would you fix it?
+Category: Interview Questions
+Tags: 
+Answer:
+  `operator.add` concatenates lists without understanding document identity.
+
+  I would use a custom reducer or an aggregation node that deduplicates documents using a stable document ID.
+
+  If ordering matters, I would explicitly sort the merged results rather than depending on parallel worker completion order.
+
+  Reducers should be designed for predictable merging under concurrent updates.
+
+---
+ID: ae63ea15-245d-40d5-bc7e-2c2ecb681022
+Question: Why should you return state updates instead of directly modifying the state object inside a node?
+Category: Interview Questions
+Tags: 
+Answer:
+  Returning explicit updates allows the runtime to apply reducers, coordinate parallel writes and maintain checkpointing semantics.
+
+  Direct in-place mutation can introduce unexpected behavior, particularly with mutable objects and parallel execution.
+
+  I would treat the input state as read-only and return only the intended changes.
+
+---
+ID: 5d4e7da7-141d-46bf-ae16-1c950f164694
+Question: Your agent needs to process 100 documents. The document count is unknown until runtime. How would you implement this?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would use the `Send` API to implement dynamic fan-out.
+
+  A planning node identifies the documents, and a routing function creates a separate worker invocation for each document.
+
+  Workers return results to a reducer, and an aggregation node combines the outputs.
+
+  In production, I would also bound concurrency, respect API rate limits and handle individual document failures rather than launching an unrestricted number of expensive LLM requests.
+
+---
+ID: 61f98efc-f666-4698-8a36-cc568021ef5e
+Question: If node A and node B execute in parallel, can node B access the state update returned by node A immediately?
+Category: Interview Questions
+Tags: 
+Answer:
+  No. Nodes executing within the same superstep generally operate on the state available before that superstep.
+
+  Their updates become visible after the runtime merges the results.
+
+  If B depends on A's output, I would connect them sequentially or introduce a synchronization step rather than expecting shared-state updates to be immediately visible.
+
+---
+ID: 5fb84110-3825-44d5-8c95-323de99ee61d
+Question: Two parallel nodes update the same state field, and the graph throws an InvalidUpdateError. How would you resolve it?
+Category: Interview Questions
+Tags: 
+Answer:
+  This happens because the graph receives multiple updates to a field without a defined merging strategy.
+  I would configure an appropriate reducer if the updates should be combined.
+
+  ```
+  documents: Annotated[list[str], operator.add]
+  ```
+  If the results represent different responsibilities, I might instead use separate state fields and merge them in a dedicated aggregation node.
+
+  The correct solution depends on the semantic meaning of the data.
+
+---
+ID: 20d8a491-386f-43d1-9a9b-24f2696e42ed
+Question: When would you choose a multi-agent architecture instead of a single agent with multiple tools?
+Category: Interview Questions
+Tags: 
+Answer:
+  A single agent is preferable when one model can manage the task effectively using a reasonable number of tools.
+
+  I would consider multiple agents when different tasks require specialized prompts, separate context, independent permissions, isolated memory or complex task delegation.
+
+  In LangGraph, specialized agents can be implemented as subgraphs and coordinated by a supervisor.
+
+  Multi-agent architectures introduce additional latency, cost and coordination complexity, so I would not adopt them without a clear benefit.
+
+---
+ID: a67d4f4a-0c84-48b4-9b13-2e9c53f3d5b3
+Question: How would you decide which parts of an agent should be deterministic and which should be LLM-driven?
+Category: Interview Questions
+Tags: 
+Answer:
+  Operations requiring predictable behavior, such as authorization, input validation, calculations and business constraints, should generally be deterministic.
+
+  LLM-driven decisions are useful for semantic understanding, ambiguous input classification, planning, tool selection and content generation.
+
+  I would combine both within LangGraph, using structured model outputs and deterministic validation to constrain model decisions.
+
+  This provides flexibility without sacrificing reliability.
+
+---
+ID: da381ec1-d3ed-4ab9-aa31-8ff0576e5191
+Question: How would you design a research agent that determines whether it has collected sufficient information?
+Category: Interview Questions
+Tags: 
+Answer:
+  I would implement an evaluator-optimizer pattern.
+
+  The planner generates research tasks, retrieval nodes collect information and an evaluator checks coverage, relevance and evidence quality.
+
+  A conditional edge routes execution back to retrieval if information is insufficient or forward to report generation if the acceptance criteria are satisfied.
+
+  I would also enforce maximum attempts, time and token budgets to prevent uncontrolled research loops.
